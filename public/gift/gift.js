@@ -6,6 +6,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const RAR = { legendary: '#f6c24a', epic: '#e0545c', rare: '#efe9db' }, W = { legendary: 2, epic: 3, rare: 3 };
 const KEY = 'gift-gw' + GW, save = () => { if (X.demo) return; try { localStorage.setItem(KEY, JSON.stringify({ opened, shared, seen, owned, last: prize === 'coal' ? 'coal' : prize && prize.n })); } catch {} };
 let owned = [], opened = 0, shared = false, busy = false, taps = 0, prize = null, seen = [];
+// someone came from a shared gift: only names from our own lists are ever shown, then the address is cleaned
+const from = location.hash.slice(1), pal = from === 'coal' ? 'coal' : (SETS.flatMap((s) => s.pool).find((p) => p.s === from) || {}).n;
+let back = false; if (from) history.replaceState(null, '', location.pathname);
+if (pal) { const f = $('.from'); f.textContent = `Your friend ${pal === 'coal' ? 'got coal' : 'unwrapped ' + pal}. What will you get?`; f.hidden = false; }
 
 /* ---------- snow and particles ---------- */
 const cv = $('#fx'), cx = cv.getContext('2d'); let vw, vh, dpr, flakes = [], bits = [];
@@ -102,9 +106,10 @@ function buttons(c) { const more = opened < 2, a = $('.act');
   const u = 'https://x.com/intent/post?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent(X.share(c ? 'coal' : prize));
   a.innerHTML = more && shared ? `<button class="btn p" data-again>Open my second gift</button>` : `<a class="btn p" data-share target="_blank" rel="noopener" href="${u}">${XI}${more ? 'Share and open one more' : 'Share on X'}</a>`;
   a.innerHTML += '<a class="btn o" target="_blank" rel="noopener" href="https://x.com/intent/follow?screen_name=fpl_graba">Follow @fpl_graba</a>' + (more ? '' : `<p class="note">That was your last gift. Good luck in GW${GW}!${X.demo ? ' <button class="own" data-reset>Play the demo again</button>' : ''}</p>`);
+  if (back) a.insertAdjacentHTML('afterbegin', `<p class="note">This is the gift you opened.${pal === (c ? 'coal' : prize.n) ? '' : ` Your friend got ${pal}.`}</p>`);
   const s = $('[data-share]', a); if (s) s.onclick = () => { if (shared || !more) return; shared = true; save(); setTimeout(() => { buttons(c); $('[data-again]').animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.05)' }, { transform: 'none' }], 420); }, 500); };
   const g = $('[data-again]', a); if (g) g.onclick = home; const r = $('[data-reset]', a); if (r) r.onclick = () => { opened = 0; shared = false; seen = []; home(); }; }
-function home() { shuffle(); open.hidden = $('.res').hidden = true; halo.style.opacity = 0; app.dataset.s = 'home'; const h = $('.home'); h.classList.remove('picked'); h.style.opacity = ''; big.style.opacity = ''; h.getAnimations().forEach((a) => a.cancel());
+function home() { back = false; $('.from').hidden = true; shuffle(); open.hidden = $('.res').hidden = true; halo.style.opacity = 0; app.dataset.s = 'home'; const h = $('.home'); h.classList.remove('picked'); h.style.opacity = ''; big.style.opacity = ''; h.getAnimations().forEach((a) => a.cancel());
   h.animate([{ opacity: .2 }, { opacity: 1 }], 400); $('.hint').textContent = opened ? 'Go on, pick your second gift.' : X.hint;
   boxes.forEach((b, i) => b.animate([{ transform: 'translateY(-60px)', opacity: 0 }, { transform: 'translateY(6px)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 480, delay: 60 * i, fill: 'backwards' })); }
 
@@ -121,7 +126,7 @@ if (!X.demo) {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) { opened = Math.min(2, Math.max(0, s.opened | 0)); shared = !!s.shared; const names = (v) => Array.isArray(v) ? v.filter((n) => typeof n === 'string') : []; seen = names(s.seen); owned = names(s.owned);
     prize = !opened ? null : s.last === 'coal' ? 'coal' : POOL.find((p) => p.n === s.last) || null;
     if (prize && (opened > 1 || !shared)) { busy = true; app.style.setProperty('--rar', prize === 'coal' ? '#5d5967' : RAR[prize.r]); $('.home').classList.add('picked'); $('.home').style.opacity = .28; big.style.opacity = 0; $('.pips').style.opacity = 0; halo.style.opacity = prize === 'coal' ? 0 : .24;
-      Promise.race([live, wait(1000)]).then(() => { busy = false; show(prize === 'coal'); }); }
+      Promise.race([live, wait(1000)]).then(() => { busy = false; back = !!pal; show(prize === 'coal'); }); }
     else { shuffle(); if (opened) $('.hint').textContent = 'Go on, pick your second gift.'; } } } catch {}
 }
 if (X.demo) window.__gift = { force: (n) => { deal = deal.map(() => n === 'coal' ? 'coal' : POOL.find((p) => p.n === n)); } };

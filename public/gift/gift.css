@@ -103,3 +103,6 @@ section{position:absolute;inset:0;display:flex;flex-direction:column;align-items
 .art{height:clamp(58px,12dvh,92px)}.card h3{font-size:46px;margin-top:6px}.card h3.long{font-size:36px}.st b{font-size:29px}.fx3 div{font-size:18px;padding:4px 0 5px}.fx3,.st{margin-top:9px}.why{font-size:14.5px;margin-top:8px}.act{gap:8px}.btn{min-height:48px;font-size:21px}.o{min-height:42px;font-size:18px}}
 @media (max-height:640px){.brand{padding-top:24px}.brand img{height:26px}.brand{font-size:18px}.res{padding-top:54px}.club,.fx3 small{line-height:1.15}.card .top{display:none}}
 @media (min-height:761px) and (max-height:860px){.card .top{width:46px;margin-left:-23px;top:-53px}}
+.from{position:relative;z-index:3;margin-top:8px;font-size:17px;color:var(--gold);text-wrap:balance;transition:opacity .3s}.picked .from{opacity:0}
+.act .note:first-child{font-size:13px;line-height:1.2;margin:-4px -14px 0;text-wrap:balance}
+@media (max-height:640px){.from{font-size:15px;margin-top:6px}.act .note:first-child{font-size:12px;margin-top:-8px}.act:has(.note:first-child){gap:6px}.act:has(.note:first-child) .btn{min-height:40px}}
