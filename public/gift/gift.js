@@ -86,7 +86,7 @@ function show(c) { const p = prize, el = $('.card'); open.hidden = false; app.da
   else { $('.sprig').animate([{ transform: 'translateY(-70px)', opacity: 0 }, { transform: 'translateY(7px)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 520, delay: 640, fill: 'backwards' });
     if (!calm) el.querySelectorAll('[data-n]').forEach((b) => { const d = b.dataset, n = +d.n, f = d.f ? +d.f : String(d.n).includes('.') ? 1 : 0, t0 = performance.now() + 420; const go = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 700)), e = 1 - (1 - k) ** 3; b.textContent = (d.b || '') + (n * e).toFixed(f) + (d.e || ''); if (k < 1) requestAnimationFrame(go); }; go(performance.now()); }); } }
 function buttons(c) { const more = opened < 2, a = $('.act');
-  const t = c ? `Santa gave me coal 😭 It was Haaland, ${X.coalOwn}% owned.\n\nOpen yours from @fpl_graba 🎁` : `I unwrapped a ${prize.r} gift: ${prize.n}, ${prize.own}% owned 👀\n\nOpen yours from @fpl_graba 🎁`;
+  const t = c ? `Santa gave me coal 😭 It was Haaland, ${X.coalOwn}% owned.\n\nOpen yours from @fpl_graba 🎁` : `I unwrapped ${prize.r === 'epic' ? 'an' : 'a'} ${prize.r} gift: ${prize.n}, ${prize.own}% owned 👀\n\nOpen yours from @fpl_graba 🎁`;
   const u = 'https://x.com/intent/post?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent(X.share(c ? 'coal' : prize));
   a.innerHTML = more && shared ? `<button class="btn p" data-again>Open my second gift</button>` : `<a class="btn p" data-share target="_blank" rel="noopener" href="${u}">${XI}${more ? 'Share and open one more' : 'Share on X'}</a>`;
   a.innerHTML += '<a class="btn o" target="_blank" rel="noopener" href="https://x.com/intent/follow?screen_name=fpl_graba">Follow @fpl_graba</a>' + (more ? '' : `<p class="note">That was your last gift. Good luck in GW${GW}!${X.demo ? ' <button class="own" data-reset>Play the demo again</button>' : ''}</p>`);
@@ -101,6 +101,7 @@ $('.own').onclick = () => { $('.own').hidden = true; $('.fld').hidden = false; $
 $('.fld').onsubmit = async (e) => { e.preventDefault(); const id = $('.fld input').value.replace(/\D/g, ''); if (!id) return; $('.hint').textContent = 'Checking your team';
   try { owned = await X.team(id); shuffle(); $('.fld').hidden = true; $('.hint').textContent = 'Done. Your gifts are all players you do not own.'; } catch { $('.hint').textContent = X.teamError; } };
 boxes.forEach((b, i) => b.onclick = () => pick(i)); $('.tapbtn').onclick = tap;
+$('.hint').textContent = X.hint;
 if (!X.demo) {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.opened) { opened = s.opened; shared = !!s.shared; seen = s.seen || [];
     prize = s.last === 'coal' ? 'coal' : POOL.find((p) => p.n === s.last) || null;
