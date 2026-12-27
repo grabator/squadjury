@@ -30,21 +30,15 @@ button{font:700 17px/1 Ba,sans-serif;border:0;border-radius:12px;height:max(48px
 button:active{transform:scale(.97)}
 #pv{flex:1;background:none;color:inherit;border:2px solid currentColor}#nx{flex:2;background:var(--nb);color:var(--nf)}#pv[hidden]{display:none}
 button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
-.pw{flex:none;margin:auto 0;animation:card .9s .2s cubic-bezier(.16,1,.3,1) both}
-.poster{position:relative;background:linear-gradient(160deg,#451058,#22042e 60%);color:#fff;border-radius:5cqw;overflow:hidden;box-shadow:0 18px 40px #12021a80,inset 0 0 0 1px #ffffff24;animation:tilt 7s 1s ease-in-out infinite}
+.pw{flex:none;margin:auto 0;display:flex;justify-content:center;animation:card .9s .2s cubic-bezier(.16,1,.3,1) both}
+.poster{position:relative;border-radius:3cqw;overflow:hidden;box-shadow:0 18px 44px #00000090,0 0 0 1px #ffd98a40;animation:tilt 7s 1s ease-in-out infinite}.poster canvas{display:block;width:min(100cqw - 12cqw,(100cqh - 250px)*.8)}
 .poster:after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:32%;background:linear-gradient(90deg,#fff0,#ffffff42,#fff0);animation:sheen 5s 1s ease-in-out infinite both}
-.poster header{background:linear-gradient(100deg,#00e68a,#5cf5b8);color:var(--purple);padding:4.500cqw 5cqw 4cqw}.poster header b{font:italic 800 14cqw/.86 BC,sans-serif;display:block}
-.stt{display:grid;grid-template-columns:1fr 1fr;gap:3.2cqw 4cqw;padding:4.500cqw 5cqw}.stt b{display:block;font:italic 800 10.500cqw/.95 BC,sans-serif;color:var(--green)}.stt span{font-size:max(13px,3.600cqw)}
-.str{margin:0 5cqw 4cqw;padding:2.600cqw 3cqw;background:#ffffff12;border-radius:2.400cqw;font-size:max(13px,3.600cqw)}.str div{display:flex;gap:.8cqw;margin-bottom:1.400cqw}.str svg{flex:1}.str b{color:var(--green)}
-.poster footer{display:flex;justify-content:space-between;padding:0 5cqw 4.500cqw;font-weight:700;font-size:max(14px,3.800cqw)}
-.acts{display:flex;gap:3cqw}.cp{flex:1;background:var(--purple);color:#fff;padding:0 .6em;white-space:nowrap}.cp.ol{background:none;color:var(--purple);border:2px solid var(--purple)}.sm a{color:inherit;font-weight:700}
-@container (max-height:700px){.acts~p{display:none}.poster header{padding:3cqw 5cqw}.poster header b{font-size:11cqw}.stt{padding:3cqw 5cqw;gap:1.500cqw 4cqw}.stt b{font-size:8.500cqw}.poster footer{padding-bottom:2.600cqw}.str{margin-bottom:2.600cqw;padding:1.800cqw 3cqw}}
+.acts{display:flex;gap:3cqw}.cp{flex:1;background:var(--nb);color:var(--nf);padding:0 .6em;white-space:nowrap}.cp.ol{background:none;color:inherit;border:2px solid currentColor}.sm a{color:inherit;font-weight:700}
+@container (max-height:700px){.acts~p{display:none}.poster canvas{width:min(100cqw - 12cqw,(100cqh - 190px)*.8)}}
 @media(prefers-reduced-motion:reduce){*,*:after{animation:none!important}}
 /* dopune: predugi redovi, početni ekran, učitavanje */
-h2 i,.tn span,.stt b{white-space:nowrap}.poster header b.tn span{display:block}[hidden]{display:none!important}
+h2 i{white-space:nowrap}[hidden]{display:none!important}
 #top a{color:inherit;text-decoration:none}
-.poster footer{font-size:max(12px,3.600cqw)}
-.str svg{max-width:6cqw}.str.two div{flex-wrap:wrap}.str.two svg{flex:0 0 calc(5.260% - .8cqw)}
 .st0{padding-bottom:5cqw}
 .st0 form{display:flex;gap:2.400cqw}
 .st0 input{flex:1.25;height:max(48px,12.500cqw);border:2px solid #ffffff59;border-radius:12px;background:#12021ab3;color:#fff;font:700 max(17px,4.700cqw)/1 Ba,sans-serif;padding:0 .9em;outline:0;user-select:text;-webkit-user-select:text}
@@ -53,4 +47,4 @@ h2 i,.tn span,.stt b{white-space:nowrap}.poster header b.tn span{display:block}[
 .er{color:#ff9aa6;font-size:max(14px,3.800cqw);font-weight:700;line-height:1.3}.er:empty{display:none}
 .st0 .sm{margin:0;line-height:1.35}.st0 small{font-size:max(11px,2.900cqw);opacity:.6}
 .ld{text-align:center;font-weight:700;padding-bottom:12cqw}
-@container (max-height:700px){.poster header strong{font-size:15px;line-height:1.2}.st0 h2{font-size:11.500cqw}}
+@container (max-height:700px){.st0 h2{font-size:11.500cqw}}

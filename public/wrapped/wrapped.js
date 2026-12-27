@@ -1,7 +1,7 @@
 // FPL Wrapped: ekrani, animacije i pokretanje. Računanje je u stats.js, tekstovi u copy.js, slika za dijeljenje u card.js.
 import { compute, playedGws, TYPES } from './stats.js';
 import { write, xText, many, ord, num, LOADING, ERRORS } from './copy.js';
-import { drawCard, teamLines } from './card.js';
+import { trophy } from './card.js';
 import { dressing } from './dressing.js';
 import { tunnel } from './tunnel.js';
 import { news } from './news.js';
@@ -78,7 +78,7 @@ const sign=n=>(n>0?'+':n<0?'-':'')+many(Math.abs(n),'point');
 const short=n=>n.length>10&&n.includes('-')?n[0]+'.-'+n.slice(n.indexOf('-')+1):n;
 const lineLabel=L=>`Your gameweek ${L.gw} line-up, ${many(L.points,'point')}: `+L.xi.map(p=>p.n+' '+p.pts).join(', ');
 const rankLabel=D=>{if(D.ranks.length<2)return'';const b=D.ranks.reduce((a,x)=>x.rank<a.rank?x:a),w=D.ranks.reduce((a,x)=>x.rank>a.rank?x:a);return`Overall rank: best ${ord(b.rank)} after gameweek ${b.gw}, worst ${ord(w.rank)} after gameweek ${w.gw}, ${ord(D.rank)} after gameweek ${D.last}. ${many(D.green,'green arrow')}, ${many(D.red,'red arrow')}, ${many(D.streak,'green arrow')} in a row`};
-const cardLabel=D=>`Your summary card: ${D.team}, ${D.type}, ${many(D.total,'point')}`+(D.top?`, top ${D.top}% overall`:'')+`, best gameweek ${D.best.points}, ${D.bench} left on the bench, ${many(D.captains.length,'captain')}, ${D.star.n} ${D.star.pts} points`;
+const cardLabel=D=>`A golden trophy engraved after gameweek ${D.last}: ${D.team}, ${D.type}, ${many(D.total,'point')}`+(D.top?`, top ${D.top}% overall`:'')+`. Best gameweek ${D.best.points}, ${many(D.streak,'green arrow')} in a row, most often captain ${D.captains.filter(x=>x.count==D.captains[0].count).slice(0,2).map(x=>x.n).join(' and ')}, ${many(D.captains.length,'different captain')}, top scorer ${D.star.n} with ${many(D.star.pts,'point')}, ${many(D.bench,'point')} on the bench`;
 /* ekrani: b je pozadina, f boja teksta, w bijelo dugme, H visina crteža u prostoru širokom 100 */
 const story=(D,T)=>[
 {b:'#2c073a',f:WH,...T.intro,n:'Kick off',H:112,l:`${D.name} walks down a red carpet past trophies and pictures, and out into a full stadium`,d:hall.scene(D)},
@@ -94,7 +94,7 @@ varLines(D,T.var),
 album(D,T.star),
 tokens(D,T.chips),
 bowl(D,T.type),
-{b:'#cbb5ee',f:PU,h:[],p:T.card.p,n:'Play again',H:100,l:cardLabel(D),d(t){const h=R.h/R.w*100;c.translate(0,(100-h)/2*1);fallc(t-.5,h+20,40)},card:1}].filter(Boolean);
+{b:'#1b0326',f:WH,h:[],p:T.card.p,n:'Play again',H:100,l:cardLabel(D),d(t){const h=R.h/R.w*100;c.translate(0,(100-h)/2*1);fallc(t-.5,h+20,40)},card:1}].filter(Boolean);
 
 /* ---------- pozadina, mjerenje, crtanje ---------- */
 let S=[],D=null,T=null,mode='start',sw=0,blob=null;
@@ -111,13 +111,10 @@ const lines=(h,L)=>{h.replaceChildren(...L.map((l,i)=>{const e=el('i','',l);e.st
 /* predug red se smanji da stane */
 const shrink=L=>{for(const e of L){e.style.fontSize='';const w=e.clientWidth,m=e.scrollWidth;if(w&&m>w+1)e.style.fontSize=(w/m*.985).toFixed(3)+'em'}};
 
-const poster=()=>{const st=(a,b)=>el('div','',el('b','',a),el('span','',b)),arr=el('div','ar'),NS='http://www.w3.org/2000/svg';
- for(const a of D.arrows){const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox','0 0 10 10');s.setAttribute('aria-hidden','true');p.setAttribute('d',a.dir>0?'M5 1l4 4.500H6.600V9H3.400V5.500H1z':a.dir<0?'M5 9l4-4.500H6.600V1H3.400v3.500H1z':'M1.500 3.800h7v2.400h-7z');p.setAttribute('fill',a.dir>0?GR:a.dir<0?RE:LI);s.append(p);arr.append(s)}
- const tn=el('b','tn',...teamLines(D.team).map(l=>{const e=el('span','',l);e.dir='auto';return e}));
- return el('div','pw',el('div','poster',el('header','',tn,el('strong','',D.type)),
-  el('div','stt',st(D.total.toLocaleString('en-GB'),D.total==1?'point':'points'),D.top?st(`Top ${D.top}%`,'overall'):st(String(D.weeks),D.weeks==1?'gameweek':'gameweeks'),st(String(D.best.points),'best gameweek'),st(String(D.bench),'left on the bench'),st(String(D.captains.length),D.captains.length==1?'captain':'different captains'),st(short(D.star.n),many(D.star.pts,'point'))),
-  D.arrows.length?el('div',D.arrows.length>22?'str two':'str',arr,el('span','',D.streak>1?el('b','',`${D.streak} green arrows in a row. `):null,`${D.green} green, ${D.red} red.`)):null,
-  el('footer','',el('span','','squadjury.com/wrapped'),el('span','','@fpl_graba'))))};
+/* kartica je slika trofeja; ista se i dijeli */
+const award=trophy({mk,fit,short,num,many,UP,TAU,WH});
+const cardOf=()=>award(D);
+const poster=()=>{const e=cardOf();e.setAttribute('role','img');e.setAttribute('aria-label',cardLabel(D));return el('div','pw',el('div','poster',e))};
 
 const swap=()=>{const s=S[k];sw=1;if(s.h2)lines($('view').querySelector('h2'),s.h2);const p=$('view').querySelector('p');para(p,s.p2,s.sm);p.classList.remove('u');void p.offsetWidth;p.style.setProperty('--d',.5);p.classList.add('u')};
 const theme=s=>{const st=$('st').style,dk=s.f==WH;cv.setAttribute('aria-label',s.l);st.setProperty('--c',s.f);st.setProperty('--nb',dk?(s.w?'#fff':GR):PU);st.setProperty('--nf',dk?PU:'#fff')};
@@ -128,12 +125,13 @@ const show=i=>{keep();k=(i+S.length)%S.length;const s=S[k];sw=0;const p=el('p','
  if(s.card){const a=el('a','',`Try another team`);a.href='/wrapped/';const sh=el('button','cp','Share card'),cp=el('button','cp ol','Copy text for X');sh.id='sh';cp.id='cp';sec.append(poster(),el('div','acts',sh,cp),p);p.append(el('span','sm',s.p+' ',a))}
  else{sec.append(el('div','art'),p);para(p,s.p,s.p2?'':s.sm)}
  $('view').replaceChildren(sec);if(s.h.length)lines(sec.querySelector('h2'),s.h);if(s.p2)p.style.minHeight=s.ml||'4.02em';
- if(s.card){shrink(sec.querySelectorAll('.tn span,.stt b'));makeCard()}
+ if(s.card)makeCard()
  $('pv').hidden=!k;$('nx').textContent=s.n||'Next';$('pg').textContent=`${k+1} of ${S.length}`;[...$('bars').children].forEach((e,j)=>e.className=j<=k?'on':'');go(s)};
 
 /* ako telefon ne stiže 45 slika u sekundi, smanji konfete, kišu i rezoluciju */
 let fr=0,f0=0,lv=0;
-const pace=n=>{if(!f0||n-f0>4000){f0=n;fr=0;return}fr++;if(n-f0<1500)return;const fps=fr*1000/(n-f0);f0=n;fr=0;if(fps<45&&lv<3){lv++;[FX,Q]=[[1,2],[.6,1.5],[.4,1.2],[.25,1]][lv];measure()}};
+/* dok se slike pripremaju ne mjeri se, da se kvalitet ne smanji bez razloga */
+const pace=n=>{if(!f0||n-f0>4000||bowl.busy()||award.busy()){f0=n;fr=0;return}fr++;if(n-f0<1500)return;const fps=fr*1000/(n-f0);f0=n;fr=0;if(fps<45&&lv<3){lv++;[FX,Q]=[[1,2],[.6,1.5],[.4,1.2],[.25,1]][lv];measure()}};
 const loop=n=>{const t=(n-t0)/1000;pace(n);draw(Math.max(0,t));if(S[k].p2&&!sw&&t>S[k].at)swap();requestAnimationFrame(loop)};
 addEventListener('visibilitychange',()=>{f0=0});
 const next=()=>show(k+1),back1=()=>{if(k)show(k-1)};
@@ -175,11 +173,11 @@ const open=async id=>{const me=++run;waiting();const least=nap(still?0:1500);
   const d=compute(season,{entry,history,transfers,picks});if(!d)throw fail('none');
   const names=[d.name,d.team,...d.captains.map(x=>x.n),...d.best.xi.map(x=>x.n),...d.worst.xi.map(x=>x.n),...d.benchTop.map(x=>x.n),d.star.w,d.star.f].join('');
   await Promise.all([least,ready,...['italic 800 20px BC','500 16px Ba','700 16px Ba'].map(f=>document.fonts.load(f,names+names.toUpperCase()))]);
-  if(me!=run)return;clearInterval(tick);D=d;T=write(D);hall.prepare();bowl.prepare();S=story(D,T);mode='story';blob=null;chrome(true);$('bars').replaceChildren(...S.map(()=>el('i')));document.title=`${D.team}: FPL Wrapped 26/27`;show(0)
+  if(me!=run)return;clearInterval(tick);D=d;T=write(D);hall.prepare();bowl.prepare();award.prepare(D);S=story(D,T);mode='story';blob=null;chrome(true);$('bars').replaceChildren(...S.map(()=>el('i')));document.title=`${D.team}: FPL Wrapped 26/27`;show(0)
  }catch(e){if(me!=run)return;clearInterval(tick);if(e.why=='missing'||e.why=='none'){history.replaceState(null,'','/wrapped/');start(e.why,String(id))}else{if(!e.why)console.error(e);down(id)}}};
 
 /* ---------- dijeljenje ---------- */
-const makeCard=async()=>{if(blob)return blob;const d=D,e=mk(1080,1350);drawCard(e,D,{fit,tx,stad:IM.stad});return blob=await new Promise(r=>e.toBlob(b=>r(d==D?b:null),'image/png'))};
+const makeCard=async()=>{if(blob)return blob;const d=D;return blob=await new Promise(r=>cardOf().toBlob(b=>r(d==D?b:null),'image/png'))};
 const save=b=>{const a=el('a'),u=URL.createObjectURL(b);a.href=u;a.download='fpl-wrapped.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 const shareCard=async btn=>{const b=await makeCard();if(!b)return;const file=new File([b],'fpl-wrapped.png',{type:'image/png'});
  if(navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file]});return}catch(e){if(e.name=='AbortError')return}save(b);btn.textContent='Image saved'};

@@ -1,61 +1,53 @@
-// Slika za dijeljenje, 1080 x 1350: ista kartica kao na zadnjem ekranu.
-const PU = '#2c073a', GR = '#00e68a', LI = '#cbb5ee', RE = '#ff4a5f';
-
-// ime tima u najviše dva reda, prelom na razmaku najbližem sredini
-export function teamLines(name) {
-  const s = name.trim().toUpperCase();
-  if (s.length <= 10) return [s];
-  const cuts = [...s].map((c, i) => (c === ' ' ? i : -1)).filter((i) => i > 0).sort((a, b) => Math.abs(a - s.length / 2) - Math.abs(b - s.length / 2));
-  return cuts.length ? [s.slice(0, cuts[0]), s.slice(cuts[0] + 1).trim()] : [s];
-}
-
-export function drawCard(cv, D, { fit, tx, stad }) {
-  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
-  const grad = (x0, y0, x1, y1, ...s) => { const q = g.createLinearGradient(x0, y0, x1, y1); s.forEach((c, i) => q.addColorStop(i / (s.length - 1), c)); return q; };
-  const ba = (s, x, y, z, w, col, al = 'left') => { g.font = `${w} ${z}px Ba, system-ui, sans-serif`; g.textAlign = al; g.textBaseline = 'alphabetic'; g.fillStyle = col; g.fillText(s, x, y); };
-  g.fillStyle = LI; g.fillRect(0, 0, W, H);
-  g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = 0.6; g.drawImage(stad, 0, 0, W, W * 2); g.restore();
-  // konfete, uvijek iste
-  const C = [GR, '#fff', RE, '#ffd34d', '#ff9ad0', PU];
-  for (let i = 0; i < 70; i++) {
-    const x = (i * 0.6180339 % 1) * W, y = (i * 0.7548777 % 1) * H;
-    if (y < 125 && x > 300 && x < 780) continue; // ne preko naslova
-    g.save(); g.translate(x, y); g.rotate(i * 2.4); g.scale(1, 0.35 + 0.65 * Math.abs(Math.sin(i * 1.7))); g.fillStyle = C[i % 6]; g.globalAlpha = 0.9;
-    if (i % 5) g.fillRect(-13, -7, 26, 14); else { g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); }
-    g.restore();
-  }
-  ba('FPL Wrapped 26/27', W / 2, 88, 46, 700, PU, 'center');
-
-  const x = 80, y = 126, w = W - 160, h = H - 196, r = 48;
-  g.save(); g.shadowColor = 'rgba(18,2,26,.5)'; g.shadowBlur = 60; g.shadowOffsetY = 26; g.fillStyle = PU; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); g.restore();
-  g.save(); g.beginPath(); g.roundRect(x, y, w, h, r); g.clip();
-  g.fillStyle = grad(x, y, x + w * 0.5, y + h, '#451058', '#22042e'); g.fillRect(x, y, w, h);
-  const T = teamLines(D.team), hh = T.length > 1 ? 350 : 262, px = x + 54, iw = w - 108;
-  g.fillStyle = grad(x, y, x + w, y + 80, GR, '#5cf5b8'); g.fillRect(x, y, w, hh);
-  T.forEach((l, i) => fit(l, px, y + 140 + i * 116, 138, iw, PU, 'left', g));
-  ba(D.type, px, y + hh - 34, 44, 700, PU);
-
-  const st = [
-    [D.total.toLocaleString('en-GB'), D.total === 1 ? 'point' : 'points'], D.top ? [`Top ${D.top}%`, 'overall'] : [String(D.weeks), 'gameweeks'],
-    [String(D.best.points), 'best gameweek'], [String(D.bench), 'left on the bench'],
-    [String(D.captains.length), D.captains.length === 1 ? 'captain' : 'different captains'], [D.star.n, `${D.star.pts} ${D.star.pts === 1 ? 'point' : 'points'}`]
-  ];
-  const foot = y + h - 48, two = D.arrows.length > 22, sh = D.arrows.length ? (two ? 182 : 142) : 0, sy = foot - 62 - sh, top = y + hh, row = (sy - top - 16) / 3;
-  st.forEach(([a, b], i) => { const X = px + (i % 2) * (iw / 2 + 14), Y = top + Math.floor(i / 2) * row + row / 2 + 26; fit(a, X, Y - 6, 98, iw / 2 - 24, GR, 'left', g); ba(b, X, Y + 46, 36, 500, '#fff'); });
-
-  if (sh) {
-    g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.roundRect(px - 14, sy, iw + 28, sh, 24); g.fill();
-    const n = two ? Math.ceil(D.arrows.length / 2) : D.arrows.length, step = Math.min(iw / n, 52), z = Math.min(step * 0.86, 38);
-    D.arrows.forEach((a, i) => {
-      g.save(); g.translate(px + 8 + (i % n) * step + z / 2, sy + 44 + Math.floor(i / n) * 42); g.scale(z / 10, z / 10 * (a.dir < 0 ? -1 : 1)); g.fillStyle = a.dir > 0 ? GR : a.dir < 0 ? RE : LI; g.beginPath();
-      if (a.dir) for (const [X, Y] of [[0, -4], [4, 0.5], [1.6, 0.5], [1.6, 4], [-1.6, 4], [-1.6, 0.5], [-4, 0.5]]) g.lineTo(X, Y); else g.rect(-3.5, -1.2, 7, 2.4);
-      g.fill(); g.restore();
-    });
-    let X = px + 8; const Y = sy + sh - 32;
-    if (D.streak > 1) { const s = `${D.streak} green arrows in a row. `; ba(s, X, Y, 34, 700, GR); X += g.measureText(s).width; }
-    ba(`${D.green} green, ${D.red} red.`, X, Y, 34, 500, '#fff');
-  }
-  ba('squadjury.com/wrapped', px, foot, 38, 700, '#fff'); ba('@fpl_graba', x + w - 54, foot, 38, 700, '#fff', 'right');
-  g.restore();
-  return cv;
+// Zadnji ekran i slika za dijeljenje (1080 x 1350): zlatni trofej sa urezanim podacima. Lopta i vrat se računaju
+// piksel po piksel, a natpisi se savijaju po valjcima postolja. Na ekranu je ista slika koja se i dijeli.
+// H su crtački pomoćnici iz wrapped.js
+export function trophy(H) {
+const { mk, fit, short, num, many, UP, TAU, WH } = H, CW = 1080, CH2 = 1350;
+const gradOf=(g,x0,y0,x1,y1,...s)=>{const q=g.createLinearGradient(x0,y0,x1,y1);s.forEach((v,i)=>q.addColorStop(Array.isArray(v)?v[0]:i/(s.length-1),Array.isArray(v)?v[1]:v));return q};
+const baG=(g,s,x,y,z,w,col,al='left',mw=0)=>{g.font=`${w} ${z}px Ba, system-ui, sans-serif`;if(mw){const m=g.measureText(s).width;if(m>mw)g.font=`${w} ${z*mw/m}px Ba, system-ui, sans-serif`}g.textAlign=al;g.textBaseline='alphabetic';g.fillStyle=col;g.fillText(s,x,y)};
+const footG=(g,col,y=1296)=>{baG(g,'squadjury.com/wrapped',76,y,36,700,col);baG(g,'@fpl_graba',CW-76,y,36,700,col,'right')};
+const hashR=n=>{let a=(n*2654435761)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const noise1=(R,n)=>{const v=Array.from({length:n+2},R);return x=>{const i=Math.floor(x),f=x-i,s=f*f*(3-2*f);return v[(i%n+n)%n]*(1-s)+v[((i+1)%n+n)%n]*s}};
+const glow=(g,x,y,r,...s)=>{const q=g.createRadialGradient(x,y,0,x,y,r);s.forEach((v,i)=>q.addColorStop(Array.isArray(v)?v[0]:i/(s.length-1),Array.isArray(v)?v[1]:v));g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)};
+const grain=(g,a)=>{const n=180,e=mk(n,n),q=e.getContext('2d'),im=q.createImageData(n,n),R=hashR(7);for(let i=0;i<im.data.length;i+=4){const v=R()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}q.putImageData(im,0,0);g.save();g.globalCompositeOperation='overlay';g.globalAlpha=a;g.fillStyle=g.createPattern(e,'repeat');g.fillRect(0,0,CW,CH2);g.restore()};
+/* zlato: boja iz odsjaja okoline, za loptu i za tijelo pehara */
+const goldAt=(nx,ny,nz,o)=>{const rx=2*nz*nx,ry=2*nz*ny,rz=2*nz*nz-1;let e=.40+.26*Math.max(0,ry)+.05*ry-.16*Math.exp(-(((ry+.12)/.16)**2))+.16*Math.max(0,-ry-.35);const b=(dx,dy,w,h,p,s)=>{const a=1-Math.min(1,Math.max(0,(Math.abs(rx-dx)-w)/s)),q=1-Math.min(1,Math.max(0,(Math.abs(ry-dy)-h)/s));e+=p*a*a*q*q};b(-.60,.52,.17,.24,1.05,.16);b(.72,.10,.05,.62,.75,.12);b(-.93,-.12,.03,.5,.42,.10);b(.15,-.80,.42,.05,.30,.16);b(.18,.86,.24,.05,.45,.14);e+=.10*Math.sin(ry*9+rx*3)*(1-Math.abs(rz));const h2=Math.max(0,e-.86),d=Math.min(1,e);o[0]=255*Math.min(1,.16+1.16*d);o[1]=255*Math.min(1,(d**1.0)*.93+.015);o[2]=255*(d**2.1)*.55;for(let i=0;i<3;i++)o[i]=Math.min(255,o[i]+h2*[30,130,420][i])};
+const PHI=(1+Math.sqrt(5))/2,BF=[];for(const a of[-1,1])for(const b of[-PHI,PHI])BF.push([0,a,b],[a,b,0],[b,0,a]);for(const a of[-1,1])for(const b of[-1,1]){for(const d of[-1,1])BF.push([a,b,d]);BF.push([0,a/PHI,b*PHI],[a/PHI,b*PHI,0],[a*PHI,0,b/PHI])}BF.forEach((v,i)=>{const m=Math.hypot(...v)*(i<12?.9393:.9149);v[0]/=m;v[1]/=m;v[2]/=m});
+const goldBall=function*(n){/* maska natpisa: oštra za slova, zamućena da se šavovi oko njih povuku */const MW=512,MH=256,mask=z=>{const e=mk(MW,MH),q=e.getContext('2d');if(z){const s=mk(MW/16,MH/16),p=s.getContext('2d');p.imageSmoothingQuality='high';p.drawImage(mask(0).cv,0,0,MW/16,MH/16);q.imageSmoothingQuality='high';q.drawImage(s,0,0,MW,MH)}else fit('FPL',MW/2-6,MH/2+68,196,420,'#fff','center',q);const a=q.getImageData(0,0,MW,MH).data,f=(u,v)=>{u=Math.max(0,Math.min(MW-1.01,u));v=Math.max(0,Math.min(MH-1.01,v));const i=u|0,j=v|0,x=u-i,y=v-j,k=(j*MW+i)*4+3;return(a[k]*(1-x)*(1-y)+a[k+4]*x*(1-y)+a[k+MW*4]*(1-x)*y+a[k+MW*4+4]*x*y)/255};f.cv=e;return f},M0=mask(0),M1=mask(1);const e=mk(n,n),g=e.getContext('2d'),im=g.createImageData(n,n),d=im.data,r=n/2-2,o=[0,0,0],ca=Math.cos(.5),sa=Math.sin(.5),cb=Math.cos(.35),sb=Math.sin(.35),F2=BF.map(([x,y,z])=>{const y1=y*ca-z*sa,z1=y*sa+z*ca;return[x*cb+z1*sb,y1,z1*cb-x*sb]});for(let j=0;j<n;j++){if(j%32==31)yield;for(let i=0;i<n;i++){let x=(i+.5-n/2)/r,y=(n/2-j-.5)/r;const m=Math.hypot(x,y),al=Math.max(0,Math.min(1,(1-m)*r+.5));if(!al)continue;if(m>.998){x*=.998/m;y*=.998/m}const z=Math.sqrt(1-x*x-y*y);let a=-9,b=-9,ai=0,bi=0;for(let k=0;k<32;k++){const f=F2[k],v=x*f[0]+y*f[1]+z*f[2];if(v>a){b=a;bi=ai;a=v;ai=k}else if(v>b){b=v;bi=k}}
+ /* šav je udubljen: normala se nagne prema susjednoj ploči */const lon=Math.atan2(x,z),lat=Math.asin(y),U=(lon/1.96+.5)*MW,V2=(.5-(lat+.02)/.98)*MH,near=Math.min(1,M1(U,V2)*4.2),t0=M0(U,V2),gx=M0(U+4,V2)-M0(U-4,V2),gy=M0(U,V2+4)-M0(U,V2-4);const seam=1-near,s=seam*Math.max(0,1-(a-b)/.050),q=s*s*1.5,A=F2[ai],B=F2[bi];let nx=x+(B[0]-A[0])*q*.55,ny=y+(B[1]-A[1])*q*.55,nz=z+(B[2]-A[2])*q*.55;nx+=gx*.62;ny-=gy*.62;const L=Math.hypot(nx,ny,nz);nx/=L;ny/=L;nz=Math.max(.02,nz/L);goldAt(nx,ny,nz,o);const pent=ai<12?.80:1,dk=(1-.62*seam*Math.max(0,1-(a-b)/.016))*pent*(.72+.28*Math.min(1,z*1.7));const k=(j*n+i)*4,ed=Math.max(0,gy*1.4+gx*.5)*(1-t0)*150,tm=t0*.86;for(let c3=0;c3<3;c3++)d[k+c3]=Math.min(255,(o[c3]*dk+ed*[1,.9,.6][c3])*(1-tm)+[58,27,3][c3]*tm);d[k+3]=al*255}}g.putImageData(im,0,0);return e};
+const lathe=(w,h,f)=>{const e=mk(w,h),g=e.getContext('2d'),im=g.createImageData(w,h),d=im.data,o=[0,0,0];for(let j=0;j<h;j++){const r=f(j),dr=(f(j+1)-f(j-1))/2;if(r<=1)continue;for(let i=0;i<w;i++){const x=(i+.5-w/2)/r,al=Math.max(0,Math.min(1,(1-Math.abs(x))*r+.5));if(!al)continue;const X=Math.max(-.998,Math.min(.998,x)),z=Math.sqrt(1-X*X),L=Math.hypot(1,dr);goldAt(X/L,dr/L,Math.max(.02,z/L),o);const dk=.70+.30*z,k=(j*w+i)*4;d[k]=o[0]*dk;d[k+1]=o[1]*dk;d[k+2]=o[2]*dk;d[k+3]=al*255}}g.putImageData(im,0,0);return e};
+const capX=(g,s,x,y,z,col,sp=5)=>{g.font=`700 ${z}px Ba, system-ui, sans-serif`;const w=[...s].reduce((a,ch)=>a+g.measureText(ch).width+sp,-sp);let X=x-w/2;g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle=col;for(const ch of s){g.fillText(ch,X,y);X+=g.measureText(ch).width+sp}};
+/* podaci koje svi vole; kad su dva kapitena izjednačena, pišu oba */
+const mostCap=D=>{const k2=D.captains[0].count,L=D.captains.filter(x=>x.count==k2).map(x=>short(x.n)),t=k2==1?'once':k2==2?'twice':k2+' times';return L.length==1?[L[0],`captain ${t}`]:L.length==2?[L.join(' & '),`captain ${t} each`]:[`${L.length} players`,`captain ${t} each`]};
+const facts6=D=>[[D.best.points,`best week, GW${D.best.gw}`],D.arrows.length?[D.streak,D.streak==1?'green arrow in a row':'green arrows in a row']:[D.weeks,D.weeks==1?'gameweek':'gameweeks'],mostCap(D),[D.captains.length,D.captains.length==1?'captain all season':'different captains'],[short(D.star.n),`top scorer, ${D.star.pts} points`],[D.bench,'points on the bench']];
+const upTo=D=>`AFTER GAMEWEEK ${D.last}`;
+/* pozadina: zrake i sjaj, računa se sitno pa rastegne (zato je meko i radi u svakom pregledniku) */
+const hall3=(g,cx,cy,sd)=>{const w=180,h=225,e=mk(w,h),q=e.getContext('2d'),im=q.createImageData(w,h),d=im.data,R=hashR(sd),n=noise1(R,40);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=(i-cx/6)/90,y=(j-cy/6)/90,r=Math.hypot(x,y),a=Math.atan2(y,x)/Math.PI/2+.5,ry=.5+.5*Math.sin(a*TAU*16+1),n1=n(a*40),l=Math.exp(-r*r*1.5),ra=(ry*ry*.55+n1*.22)*Math.exp(-r*1.05)*Math.min(1,r*2.2),v=.10+.05*(1-j/h),k=(j*w+i)*4;d[k]=255*(v*.92+l*.46+ra*.40);d[k+1]=255*(v*.30+l*.25+ra*.25);d[k+2]=255*(v*1.55+l*.27+ra*.42);d[k+3]=255}q.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(e,0,0,CW,CH2);const sh=gradOf(g,0,900,0,CH2,'rgba(10,1,20,0)','rgba(10,1,20,.80)');g.fillStyle=sh;g.fillRect(0,900,CW,450);
+ g.save();g.globalCompositeOperation='screen';for(let i=0;i<30;i++){const x=R()*CW,y=R()*1050,r=8+R()*28;glow(g,x,y,r,`rgba(255,214,140,${.06+R()*.12})`,[.8,`rgba(255,200,120,${.05+R()*.07})`],'rgba(255,190,110,0)')}g.restore()};
+const dust=(g,cx,cy,R,n)=>{g.save();g.globalCompositeOperation='screen';for(let i=0;i<n;i++){const a=R()*TAU,q=230+R()*480,x=cx+Math.cos(a)*q,y=cy+Math.sin(a)*q;g.fillStyle=`rgba(255,${214+R()*30|0},150,${.2+R()*.7})`;g.beginPath();g.arc(x,y,.8+R()*2.6,0,TAU);g.fill()}g.restore()};
+const spark=(g,x,y,r)=>{g.save();g.globalCompositeOperation='screen';glow(g,x,y,r,'rgba(255,250,225,.95)',[.12,'rgba(255,236,170,.45)'],'rgba(255,210,120,0)');g.fillStyle='rgba(255,252,235,.92)';for(const a of[0,Math.PI/2]){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(-r*1.1,0);g.quadraticCurveTo(0,-r*.045,r*1.1,0);g.quadraticCurveTo(0,r*.045,-r*1.1,0);g.fill();g.restore()}g.restore()};
+const satin=(g,x0,x1)=>gradOf(g,x0,0,x1,0,'#5d3606',[.07,'#b67a1f'],[.20,'#f7d987'],[.31,'#fff3c6'],[.42,'#e6b54b'],[.60,'#d09a36'],[.76,'#f8dd92'],[.88,'#c48a2a'],'#5d3606');
+/* zlatni valjak: tex je ravan natpis, a savije se po luku */
+const drum=(g,cx,y,R,h,bow,tex)=>{const x0=cx-R,x1=cx+R,side=()=>{g.beginPath();g.moveTo(x0,y);g.ellipse(cx,y,R,bow,0,Math.PI,0,true);g.lineTo(x1,y+h);g.ellipse(cx,y+h,R,bow,0,0,Math.PI);g.closePath()};
+ g.save();g.shadowColor='rgba(20,4,0,.55)';g.shadowBlur=26;g.shadowOffsetY=12;g.fillStyle='#8a5a14';side();g.fill();g.restore();g.beginPath();g.ellipse(cx,y,R,bow,0,0,TAU);g.fillStyle=gradOf(g,x0,0,x1,0,'#b67a1f',[.3,'#fff6d2'],[.55,'#e9bd5c'],[.8,'#fff0b8'],'#b67a1f');g.fill();side();g.fillStyle=satin(g,x0,x1);g.fill();
+ /* brušeno zlato i sjena pri dnu */g.save();side();g.clip();g.fillStyle=gradOf(g,0,y,0,y+h+bow,'rgba(255,250,220,.30)',[.12,'rgba(255,250,220,0)'],[.80,'rgba(90,46,0,0)'],'rgba(70,34,0,.42)');g.fillRect(x0,y-bow,2*R,h+3*bow);g.globalAlpha=.10;for(let i=0;i<h/2.2;i++){g.strokeStyle=i%2?'#fff':'#5a3000';g.lineWidth=1;g.beginPath();g.ellipse(cx,y+i*2.2,R,bow,0,0,Math.PI);g.stroke()}g.restore();
+ /* rubovi */for(const[yy,w]of[[y+3,8],[y+h-4,9]]){g.lineWidth=w;g.strokeStyle=gradOf(g,x0,0,x1,0,'#7a4a10',[.22,'#fffbe6'],[.45,'#d9a13a'],[.76,'#fff6d2'],'#7a4a10');g.beginPath();g.ellipse(cx,yy,R-w/2+1,bow,0,.02,Math.PI-.02);g.stroke();g.lineWidth=1.6;g.strokeStyle='rgba(80,40,0,.55)';g.beginPath();g.ellipse(cx,yy+(yy<y+h/2?w*.62:-w*.62),R-3,bow,0,.03,Math.PI-.03);g.stroke()}
+ if(tex){const A=1.24,W=tex.width;for(let x=Math.ceil(x0);x<x1;x++){const u=(x+.5-cx)/R,a=Math.asin(Math.max(-1,Math.min(1,u)));if(Math.abs(a)>A)continue;const da=1/(R*Math.sqrt(Math.max(.02,1-u*u))),sx=(a/A*.5+.5)*W,sw=da/A*.5*W;g.drawImage(tex,Math.max(0,sx-sw/2),0,Math.min(sw,W-sx+sw/2),tex.height,x,y+bow*Math.sqrt(1-u*u),1.02,h)}}};
+/* urezano: tamno slovo i svijetla ivica ispod */
+const flat=(R,h,f)=>{const W=Math.round(R*2.48),e=mk(W*1.5,h*1.5),q=e.getContext('2d');q.scale(1.5,1.5);const cut=(fn)=>{fn('rgba(255,250,222,.95)',1.6);fn('#3d1d03',0)};f((s,x,y,z,mw,al='center')=>cut((col,o)=>fit(s,x+o*.5,y+o,z,mw,col,al,q)),(s,x,y,z,mw,al='center')=>cut((col,o)=>baG(q,s,x+o*.4,y+o*.8,z,700,col,al,mw)),q,W);return e};
+/* crta se u koracima: prepare ih radi unaprijed, dok se gledaju drugi ekrani, a card završi ostatak */
+let cur = null;
+const begin = D => { if (cur?.D !== D) { const e = mk(CW, CH2); cur = { D, e, it: draw(e.getContext('2d'), D), done: false }; } return cur; };
+const card = D => { const k = begin(D); while (!k.done) k.done = k.it.next().done; return k.e; };
+card.prepare = D => { const k = begin(D), step = () => { if (cur !== k || k.done) return; k.on = true; k.done = k.it.next().done; setTimeout(step, 40); }; setTimeout(step, 2500); };
+card.busy = () => !!cur && cur.on && !cur.done;
+return card;
+function* draw(g, D) {const cx=540,R=hashR(D.id||5);hall3(g,cx,430,D.id||5);dust(g,cx,430,R,130);
+ yield;const F=facts6(D);/* redom od dna prema vrhu, da gornji nivo sjedne na donji */
+ drum(g,cx,1086,468,104,30,flat(468,104,(T,L,q,W)=>{T(`${num(D.total)} ${D.total==1?'point':'points'}`,W*.27,73,64,W*.36);T(D.top?`Top ${D.top}% overall`:many(D.weeks,'gameweek'),W*.71,73,64,W*.40);q.fillStyle='rgba(61,29,3,.55)';q.fillRect(W*.49,26,2.5,56)}));
+ yield;drum(g,cx,814,404,240,26,flat(404,240,(T,L,q,W)=>{F.forEach(([a,b],i)=>{const X=W*(.185+.315*(i%3)),Y=i<3?0:108;T(a,X,Y+70,64,W*.29);L(b,X,Y+103,28,W*.295)});q.fillStyle='rgba(61,29,3,.45)';for(const x of[.3425,.6575])q.fillRect(W*x,30,2.2,182)}));
+ yield;drum(g,cx,650,300,134,19,flat(300,134,(T,L,q,W)=>T(UP(D.type),W/2,98,104,W*.82)));
+ /* vrat i lopta */const B=372,by=218,s=B/430,lh=96,ly=566,S=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};g.drawImage(lathe(460,lh,j=>{const u=j/lh;return 92*(1-S(0,.42,u))+58+16*Math.exp(-(((u-.52)/.07)**2))+150*S(.62,.98,u)}),cx-230,ly);yield;const bl=yield*goldBall(B);g.beginPath();g.ellipse(cx,ly+3,149,17,0,0,TAU);g.fillStyle=gradOf(g,cx-150,0,cx+150,0,'#8a5a14',[.25,'#fff0b0'],[.5,'#c98f2c'],[.78,'#fff4c4'],'#8a5a14');g.fill();g.beginPath();g.ellipse(cx,ly,136,14,0,0,TAU);g.fillStyle='#4a2606';g.fill();g.save();g.beginPath();g.rect(0,0,CW,ly);g.ellipse(cx,ly,136,14,0,0,Math.PI);g.clip();g.drawImage(bl,cx-B/2,by);g.restore();
+ spark(g,cx-92,by+82,104);spark(g,cx+128,by+164,54);spark(g,cx-256,672,46);spark(g,cx+356,834,44);spark(g,cx-424,1104,40);
+ capX(g,`FPL WRAPPED 26/27, ${upTo(D)}`,540,78,27,'#ffdca0');fit(UP(D.team.trim()),540,180,106,920,WH,'center',g);footG(g,'rgba(255,255,255,.92)',1308);yield;grain(g,.05)}
 }

@@ -135,5 +135,5 @@ function open(D, t, o, u) { const x = 50, y = 65, r = 29, h = t - O5, low = y + 
     const q = seg(h, .62, .35); if (q) { c.save(); c.globalAlpha = q; fit(UP(D.type), -.4, 6.4, 18.5, 90, PU); c.restore(); const s = ((h - 1) * .55 % 3) * 130 - 75; c.save(); c.beginPath(); c.rect(-w / 2, -half2, w, hh); c.clip(); c.globalCompositeOperation = 'screen'; c.fillStyle = lg(s - 12, 0, s + 12, 8, 'rgba(0,230,138,0)', 'rgba(150,255,215,.32)', 'rgba(0,230,138,0)'); c.fillRect(-w / 2, -half2, w, hh); c.restore(); } c.restore(); }
   const f = (1 - seg(h, .02, .42)) ** 2; if (f > 0) { c.save(); c.globalCompositeOperation = 'screen'; c.fillStyle = rg(x, y, 105, `rgba(255,255,255,${f})`, [.28, `rgba(214,255,238,${.85 * f})`], [.6, `rgba(110,230,190,${.35 * f})`], 'rgba(60,120,160,0)'); c.fillRect(-60, -60, 220, 240); c.restore(); }
   fallc(h - 1.6, 130, 30); }
-return Object.assign(scene, { prepare });
+return Object.assign(scene, { prepare, busy: () => !!busy });
 }
