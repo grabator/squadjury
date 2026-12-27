@@ -150,3 +150,16 @@ $env:BASE="https://TVOJA-DOMENA"; $env:ADMIN_TOKEN="isti token"; npm run points 
 - Obavijesti za golove i rok za transfere
 
 Nezvanična aplikacija. Nije povezana sa Premier League ni Fantasy Premier League.
+
+## FPL Wrapped (/wrapped)
+
+Animirana priča o sezoni jednog tima. Računanje je u `public/wrapped/stats.js`, tekstovi u `copy.js`, ekrani u `wrapped.js`, slika za dijeljenje u `card.js`.
+
+Poslije svakog završenog kola osvježi podatke pa objavi:
+
+```
+npm run wrapped:data
+npm run deploy
+```
+
+Skripta uzima samo kola koja je FPL potvrdio kao završena i piše `public/wrapped/data/season.json`.
