@@ -1,10 +1,11 @@
 // FPL Wrapped: ekrani, animacije i pokretanje. Računanje je u stats.js, tekstovi u copy.js, slika za dijeljenje u card.js.
 import { compute, playedGws } from './stats.js';
-import { write, xText, many, ord, LOADING, ERRORS } from './copy.js';
+import { write, xText, many, ord, num, LOADING, ERRORS } from './copy.js';
 import { drawCard, teamLines } from './card.js';
 import { dressing } from './dressing.js';
 import { tunnel } from './tunnel.js';
 import { news } from './news.js';
+import { rank } from './rank.js';
 
 /* samo boje dresova, bez grbova: tijelo, rukavi, rub, pruge (svih 20 klubova, XX je rezerva za nepoznat klub) */
 const K={ME:['#00d882','#00d882','#2c073a'],MUN:['#d3141f','#d3141f','#fff'],ARS:['#dd1a26','#f4f4f4','#dd1a26'],SUN:['#e01c26','#e01c26','#151515','#f4f4f4'],BHA:['#1b5fd0','#1b5fd0','#fff','#f4f4f4'],MCI:['#7fc3ee','#7fc3ee','#fff'],BRE:['#dc1c26','#dc1c26','#151515','#f4f4f4'],CHE:['#1a3cc0','#1a3cc0','#fff'],TOT:['#f4f4f6','#1b2450','#1b2450'],EVE:['#1c4cc4','#1c4cc4','#fff'],CRY:['#1a4db8','#c91d2c','#c91d2c','#c91d2c'],BOU:['#cc1a26','#1a1a1a','#1a1a1a','#1a1a1a'],NEW:['#1b1b1d','#1b1b1d','#f4f4f4','#f4f4f4'],AVL:['#7a1239','#95bfe5','#95bfe5'],COV:['#79c0ea','#79c0ea','#12224f'],HUL:['#f29a1f','#f29a1f','#151515','#151515'],IPS:['#2256b8','#f4f4f4','#f4f4f4'],LEE:['#f6f6f4','#f6f6f4','#1d3f94'],NFO:['#d3202b','#d3202b','#f6f2ee'],XX:['#6b6478','#6b6478','#f4f4f4'],
@@ -86,22 +87,6 @@ const short=n=>n.length>10&&n.includes('-')?n[0]+'.-'+n.slice(n.indexOf('-')+1):
 const rowsOf=L=>L.rows.map(r=>r.map(p=>[short(p.n),p.t,p.pts,p.cap]));
 const lineLabel=L=>`Your gameweek ${L.gw} line-up, ${many(L.points,'point')}: `+L.xi.map(p=>p.n+' '+p.pts).join(', ');
 const rankLabel=D=>{if(D.ranks.length<2)return'';const b=D.ranks.reduce((a,x)=>x.rank<a.rank?x:a),w=D.ranks.reduce((a,x)=>x.rank>a.rank?x:a);return`Overall rank: best ${ord(b.rank)} after gameweek ${b.gw}, worst ${ord(w.rank)} after gameweek ${w.gw}, ${ord(D.rank)} after gameweek ${D.last}. ${many(D.green,'green arrow')}, ${many(D.red,'red arrow')}, ${many(D.streak,'green arrow')} in a row`};
-/* natpisi na grafikonu: najbolji iznad, najgori ispod, a trenutni tamo gdje ne pokriva ni liniju ni druge natpise */
-const rankTags=(D,P)=>{const n=P.length,ks=D.ranks.map(r=>r.rank),bi=ks.indexOf(Math.min(...ks)),wi=ks.indexOf(Math.max(...ks)),now=n-1,gwn=i=>'GW'+D.ranks[i].gw;
- const wid=s=>{c.save();c.setTransform(1,0,0,1,0,0);c.font=fnt(s,84);const w=c.measureText(s).width/10;c.restore();return w},boxOf=T=>{const w=Math.max(wid(T.s),wid(T.g)*.6),x=T.al=='left'?T.x:T.al=='right'?T.x-w:T.x-w/2;return[x,T.y-6.6,x+w,T.y+6]},hitB=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
- const line=[];for(let i=0;i<n-1;i++)for(let j=0;j<=12;j++)line.push([mix(P[i][0],P[i+1][0],j/12),mix(P[i][1],P[i+1][1],j/12)]);
- const cost=(T,o)=>{const b=boxOf(T);let v=0;for(const q of o)v+=hitB(b,boxOf(q))*4;for(const[x,y]of line)if(x>b[0]-.8&&x<b[2]+.8&&y>b[1]-.6&&y<b[3]+.6)v+=3;const[x,y]=P[now];if(T.j!=now-.5||1){const dx=Math.max(b[0]-x,0,x-b[2]),dy=Math.max(b[1]-y,0,y-b[3]);if(Math.hypot(dx,dy)<4.4)v+=30}v+=Math.max(0,-1-b[0])*50+Math.max(0,b[2]-101)*50+Math.max(0,b[3]-94.5)*40+Math.max(0,-b[1]-1)*40;return v};
- const best=(L,o)=>L.map((T,i)=>[cost(T,o)+i*.4,T]).sort((a,b)=>a[0]-b[0])[0][1],tags=[];
- {const[x,y]=P[bi],s=ord(ks[bi]),g=bi==now?'Now, your best':gwn(bi),B={j:bi==now?now-.5:bi,s,g,col:GR};tags.push(best([{...B,x:x+5.7,y:y-5.8,al:'left'},{...B,x:x-5.7,y:y-5.8,al:'right'},{...B,x:Math.min(99,x+3),y:y-11.5,al:x>60?'right':'center'},{...B,x:Math.max(1,x-4),y:y-11.5,al:'left'}],[]))}
- {const[x,y]=P[wi],s=ord(ks[wi]),g=wi==now?'Now':gwn(wi),w=wid(s)/2,B={j:wi==now?now-.5:wi,s,g,col:RE};tags.push(best([{...B,x:cl(x+1.2,w,100-w),y:y+10.9,al:'center'},{...B,x:cl(x+1.2,w,100-w),y:y+12.4,al:'center'},{...B,x:x-6,y:y+3,al:'right'},{...B,x:x+6,y:y+3,al:'left'}],tags))}
- if(bi!=now&&wi!=now){const y=P[now][1],B={j:now-.5,s:ord(ks[now]),g:'Now',col:ks[now]<=ks[now-1]?GR:RE,x:99,al:'right'};tags.push(best([-14.5,12.5,-18,16,-22,20,-28,26,-34,32].map(d=>({...B,y:y+d})),tags))}
- return tags};
-const rankScene=D=>{const K2=D.ranks.map(r=>r.rank),N=K2.length-1;if(N<1)return()=>{};const L=Math.log10;let lo=L(Math.min(...K2)*.776),hi=L(Math.max(...K2)*1.247);if(hi-lo<.6){const m=(.6-hi+lo)/2;lo-=m;hi+=m}
- const P=K2.map((r,i)=>[4+i*91.95/N,13+(L(r)-lo)/(hi-lo)*63]),dot=.95*Math.min(1,Math.sqrt(20/N));let tags=null;return t=>{tags??=rankTags(D,P);const q=io(seg(t,.6,4.200))*N,i=Math.min(N-1,q|0),f=q-i,bx=mix(P[i][0],P[i+1][0],f),by=mix(P[i][1],P[i+1][1],f);c.strokeStyle='#ffffff1c';c.lineWidth=.25;for(let g=0;g<5;g++){c.beginPath();c.moveTo(0,13+g*16);c.lineTo(100,13+g*16);c.stroke()}
- const pa=()=>{c.beginPath();c.moveTo(...P[0]);for(let j=1;j<=i;j++)c.lineTo(...P[j]);c.lineTo(bx,by)};pa();c.lineTo(bx,90);c.lineTo(P[0][0],90);c.fillStyle=lg(0,13,0,90,'rgba(0,230,138,.42)','rgba(0,230,138,0)');c.fill();c.lineJoin=c.lineCap='round';for(let j=0;j<=i;j++){const up=K2[j+1]<=K2[j];c.beginPath();c.moveTo(...P[j]);c.lineTo(...(j<i?P[j+1]:[bx,by]));c.strokeStyle=up?GR:RE;c.shadowColor=up?GR:RE;c.shadowBlur=14;c.lineWidth=1.500;c.stroke()}c.shadowBlur=0;P.forEach(([x,y],j)=>{if(j<=q){c.fillStyle='#fff';c.beginPath();c.arc(x,y,dot,0,TAU);c.fill()}});
- bp??=mk(110,110);football(bp,.4,q*2.600);soft(bx,by+4.300,4,1,.5);c.drawImage(bp,bx-4,by-4,8,8);const tg=({j,s,g,x,y,col,al})=>{const a=back(seg(q,j-.1,.7));if(q>j-.1)at(x,y,()=>{tx(s,0,0,8.400,col,al);tx(g,0,5.600,5,WH,al)},cl(a,0,1.1))};tags.forEach(tg);
- let g=0,rd=0,ru=0,bs=0;const J=Math.floor(q+.02);for(let j=1;j<=J;j++){if(K2[j]<K2[j-1]){g++;ru++;bs=Math.max(bs,ru)}else{if(K2[j]>K2[j-1])rd++;ru=0}}const last=J>0&&K2[J]<=K2[J-1],pu=J>0&&J<N?1+.10*(1-cl((q-J)*3)):1,en=out(seg(t,.4,.7));
- [[g,g==1?'green arrow':'green arrows',GR,1,last],[rd,rd==1?'red arrow':'red arrows',RE,-1,!last],[bs,bs==1?'green in a row':'greens in a row','#ffd34d',1,0]].forEach(([n,lb,col,dir,hit],m)=>{const fin=m==2?1+.06*Math.sin(t*4)*seg(t,5,.4):1;at(16+m*34,108+(1-en)*14,()=>{c.fillStyle='#ffffff14';rr(-16,-12,32,25,3.500);c.fill();c.lineWidth=.5;c.strokeStyle=col+'90';c.stroke();c.save();c.shadowColor=col;c.shadowBlur=16;arrow(-7.200,-2.300,5,col,dir);c.restore();tx(n,6,3,16.500,WH);tx(lb,0,10,4.700,col)},(hit?pu:1)*fin,0,en)})}};
 /* trake kapitena: 1 do 3 su veće, preko 9 se skupljaju u devetu */
 const capsScene=D=>{const L=D.captains.length>9?[...D.captains.slice(0,8).map(x=>[x.n,x.count]),[`+${D.captains.length-8} more`,1,'+'+(D.captains.length-8)]]:D.captains.map(x=>[x.n,x.count]),n=L.length;
  const at1=n==1?[[50,14,66]]:n==2?[[26,24,44],[74,24,44]]:n==3?[[26,6,40],[74,6,40],[50,54,40]]:n==4?[[27,8,36],[73,8,36],[27,54,36],[73,54,36]]:L.map((_,i)=>[17+i%3*33,(n<7?22:5)+(i/3|0)*34,28]);if(n==5)at1.splice(3,2,[33.5,56,28],[66.5,56,28]);
@@ -126,7 +111,7 @@ const cardLabel=D=>`Your summary card: ${D.team}, ${D.type}, ${many(D.total,'poi
 const story=(D,T)=>[
 {b:'#2c073a',f:WH,...T.intro,n:'Kick off',H:112,l:`${D.name} walks down a red carpet past trophies and pictures, and out into a full stadium`,d:hall.scene(D)},
 page(D,T.avg),
-T.rank&&{b:'#2c073a',f:WH,...T.rank,H:121,l:rankLabel(D),d:rankScene(D)},
+T.rank&&bigRank(D,T.rank),
 {b:'#00d882',f:PU,...T.best,H:112,l:lineLabel(D.best),d(t){team(rowsOf(D.best),t)}},
 {b:'#1b0326',f:WH,...T.worst,H:112,l:lineLabel(D.worst)+', in the rain',d(t){team(rowsOf(D.worst),t,1);c.lineCap='round';for(let i=0;i<120*FX;i++){const z=.5+(i%7)/9,y=((i*53.700+t*150*z)%140)-20,x=(i*37.300%130)-10-y*.16;if(y>108)continue;c.strokeStyle=`rgba(205,220,255,${.13+.2*(z-.5)})`;c.lineWidth=.22*z;c.beginPath();c.moveTo(x,y);c.lineTo(x-1.100*z,y+7*z);c.stroke()}for(let i=0;i<16*FX;i++){const u=(t*1.700+i*.377)%1,x=12+(i*41+Math.floor(t*1.700+i*.377)*29)%78,y=30+(i*23+Math.floor(t*1.700+i*.377)*17)%74;c.strokeStyle=`rgba(225,235,255,${.4*(1-u)})`;c.lineWidth=.25;c.beginPath();c.ellipse(x,y,2.400*u,.8*u,0,0,TAU);c.stroke()}}},
 {b:'#cbb5ee',f:PU,...T.caps,H:102,l:'Captains: '+D.captains.map(x=>x.n+' '+x.count).join(', '),d:capsScene(D)},
@@ -289,6 +274,7 @@ addEventListener('popstate',boot);
 /* tunel dobija iste pomoćnike za crtanje */
 const hall=tunnel({cv,c,mk,cl,seg,out,lg,rg,tx,fit,soft,beam,box,cannon,fallc,kit,shirt,IM,UP,TAU,GR,golden,balls,fx:()=>FX});
 const page=news({c,mk,cl,seg,out,back,mix,lg,at,fit,kit,IM,UP,TAU,PU,stand:hall.stand});
+const bigRank=rank({TAU,c,cl,seg,out,io,rg,rr,tx,fnt,num,ord,GR,WH,label:rankLabel});
 const ready=(async()=>{[IM.shade,IM.stad,IM.pitch]=await Promise.all(['shade','stadium','pitch'].map(n=>load(`/wrapped/assets/${n}.webp`)));await Promise.all(['italic 800 20px BC','500 16px Ba','700 16px Ba'].map(f=>document.fonts.load(f)));for(let i=0;i<8;i++)balls.push(football(mk(170,170),i*.9+.3,i*1.700));for(let i=0;i<24;i++)roll.push(football(mk(104,104),i/24*TAU,.5,1))})();
 await ready;boot();prev=null;
 /* za provjeru: ekran i u sekundi t */
