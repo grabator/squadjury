@@ -7,6 +7,7 @@ import { tunnel } from './tunnel.js';
 import { news } from './news.js';
 import { rank } from './rank.js';
 import { pitch } from './pitch.js';
+import { spot } from './spot.js';
 
 /* samo boje dresova, bez grbova: tijelo, rukavi, rub, pruge (svih 20 klubova, XX je rezerva za nepoznat klub) */
 const K={ME:['#00d882','#00d882','#2c073a'],MUN:['#d3141f','#d3141f','#fff'],ARS:['#dd1a26','#f4f4f4','#dd1a26'],SUN:['#e01c26','#e01c26','#151515','#f4f4f4'],BHA:['#1b5fd0','#1b5fd0','#fff','#f4f4f4'],MCI:['#7fc3ee','#7fc3ee','#fff'],BRE:['#dc1c26','#dc1c26','#151515','#f4f4f4'],CHE:['#1a3cc0','#1a3cc0','#fff'],TOT:['#f4f4f6','#1b2450','#1b2450'],EVE:['#1c4cc4','#1c4cc4','#fff'],CRY:['#1a4db8','#c91d2c','#c91d2c','#c91d2c'],BOU:['#cc1a26','#1a1a1a','#1a1a1a','#1a1a1a'],NEW:['#1b1b1d','#1b1b1d','#f4f4f4','#f4f4f4'],AVL:['#7a1239','#95bfe5','#95bfe5'],COV:['#79c0ea','#79c0ea','#12224f'],HUL:['#f29a1f','#f29a1f','#151515','#151515'],IPS:['#2256b8','#f4f4f4','#f4f4f4'],LEE:['#f6f6f4','#f6f6f4','#1d3f94'],NFO:['#d3202b','#d3202b','#f6f2ee'],XX:['#6b6478','#6b6478','#f4f4f4'],
@@ -66,8 +67,6 @@ const box=(x,y,w,h,r)=>{c.save();c.shadowColor='#0009';c.shadowBlur=26;c.shadowO
 const conf=(t,x,y,n=90)=>{if(t<=0||t>4.500)return;n=n*FX|0;for(let i=0;i<n;i++){const a=i*2.399,v=38+(i*37%60),T=t,X=x+Math.cos(a)*v*(1-Math.exp(-2.200*T))*.9,Y=y+Math.sin(a)*v*(1-Math.exp(-2.200*T))*.8-22*(1-Math.exp(-3*T))+11*T*T;c.save();c.globalAlpha=cl((4.500-t)/1.2);c.translate(X,Y);c.rotate(a+T*(2+i%5));c.scale(1,Math.cos(T*(5+i%4)+i));c.fillStyle=[GR,LI,RE,WH,'#ffd34d'][i%5];c.fillRect(-1.100,-.6,2.200,1.200);c.restore()}};
 const beam=(x,y,a,l,w,o)=>{c.save();c.translate(x,y);c.rotate(a);c.globalCompositeOperation='screen';c.fillStyle=lg(0,0,0,l,'rgba(225,210,255,0)',[.10,`rgba(225,210,255,${o})`],'rgba(225,210,255,0)');c.globalAlpha*=.30;for(const k2 of[1.120,.92,.72,.50]){c.beginPath();c.moveTo(-2*k2,0);c.lineTo(-w*k2,l);c.lineTo(w*k2,l);c.lineTo(2*k2,0);c.fill()}c.restore()};
 const plate=(n,p,x,y,w,hot)=>{c.save();c.shadowColor='#0008';c.shadowBlur=6;c.shadowOffsetY=2;c.fillStyle='#fff';rr(x-w/2,y,w,w*.55,1);c.fill();c.restore();c.save();rr(x-w/2,y,w,w*.55,1);c.clip();c.fillStyle=lg(0,y+w*.25,0,y+w*.55,hot?'#2bf5a6':'#451058',hot?'#00cf7b':'#2c073a');c.fillRect(x-w/2,y+w*.255,w,w*.3);c.restore();fit(n,x,y+w*.205,Math.min(w*.235,w*1.750/n.length),w*.94,PU);if(p!==null)tx(p,x,y+w*.49,w*.275,hot?PU:WH)};
-const team=(rows,t,wet)=>{const a=out(seg(t,.1,.9)),H=110;c.save();c.globalAlpha*=a;c.translate(50,H);c.scale(mix(1.250,1,a),mix(.55,1,a));c.translate(-50,-H);c.drawImage(IM.pitch,-4,0,108,H);if(wet){c.save();c.globalCompositeOperation='multiply';c.fillStyle='rgba(60,70,120,.55)';c.beginPath();c.moveTo(9,0);c.lineTo(91,0);c.lineTo(106,H);c.lineTo(-6,H);c.fill();c.restore()}c.restore();let n=0;
- rows.forEach((r,j)=>r.forEach(([nm,tm,p,cp],i)=>{const z=.9+j*.035,x=50+(i-(r.length-1)/2)*(r.length>4?20.300:r.length>3?23:27),y=2.500+j*26.500,s=seg(t,.8+n++*.13,.75);if(!s)return;const b=bounce(s);soft(x,y+16.500,8.500,2.600,.55*b);const big=cp=='TC'?1+.05*Math.sin(t*4)*seg(t,3.200,.5):1;if(cp=='TC'&&t>3){c.save();c.globalCompositeOperation='screen';c.fillStyle=rg(x,y+8,19,'rgba(0,230,138,.55)','rgba(0,230,138,0)');c.fillRect(x-20,y-12,40,40);c.restore()}at(x,y+8-(1-b)*70,()=>shirt(kit(tm,0),0,-8,15.500),z*big,0,cl(s*4));const q=out(seg(t,1.350+n*.13,.4));if(q)at(x,y+15,()=>{c.scale(1,q);plate(nm,p,0,0,18.300,p>8)},z);if(cp&&q)at(x+7,y+2.500,()=>{c.fillStyle='#12021a';c.beginPath();c.arc(0,0,3.400,0,TAU);c.fill();c.lineWidth=.6;c.strokeStyle='#fff';c.stroke();tx(cp,-.2,1.500,cp=='TC'?3.700:4.500,WH)},back(q))}))};
 const cloth=(x,y,w,n,cnt,s,mark)=>{const hot=cnt>1,h=w*.50,g=hot?['#006b41','#00d882','#43f7b4','#00b86e','#005f3a']:['#12021a','#4b1360','#6d2688','#360a47','#0e0214'];c.save();c.translate(x,y);c.scale(s,1);
  c.fillStyle=lg(-w/2,0,w/2,0,g[4],g[0],g[4]);c.beginPath();c.ellipse(0,0,w/2,w*.11,0,0,TAU);c.fill();
  const P=()=>{c.beginPath();c.moveTo(-w/2,0);c.quadraticCurveTo(-w*.46,w*.125,0,w*.135);c.quadraticCurveTo(w*.46,w*.125,w/2,0);c.lineTo(w*.485,h);c.quadraticCurveTo(w*.44,h+w*.125,0,h+w*.135);c.quadraticCurveTo(-w*.44,h+w*.125,-w*.485,h);c.closePath()};
@@ -85,7 +84,6 @@ const UP=s=>s.toUpperCase().replace(/^MCG/,'McG');
 const sign=n=>(n>0?'+':n<0?'-':'')+many(Math.abs(n),'point');
 /* duga imena sa crticom: Maitland-Niles je M.-Niles */
 const short=n=>n.length>10&&n.includes('-')?n[0]+'.-'+n.slice(n.indexOf('-')+1):n;
-const rowsOf=L=>L.rows.map(r=>r.map(p=>[short(p.n),p.t,p.pts,p.cap]));
 const lineLabel=L=>`Your gameweek ${L.gw} line-up, ${many(L.points,'point')}: `+L.xi.map(p=>p.n+' '+p.pts).join(', ');
 const rankLabel=D=>{if(D.ranks.length<2)return'';const b=D.ranks.reduce((a,x)=>x.rank<a.rank?x:a),w=D.ranks.reduce((a,x)=>x.rank>a.rank?x:a);return`Overall rank: best ${ord(b.rank)} after gameweek ${b.gw}, worst ${ord(w.rank)} after gameweek ${w.gw}, ${ord(D.rank)} after gameweek ${D.last}. ${many(D.green,'green arrow')}, ${many(D.red,'red arrow')}, ${many(D.streak,'green arrow')} in a row`};
 /* trake kapitena: 1 do 3 su veće, preko 9 se skupljaju u devetu */
@@ -114,7 +112,7 @@ const story=(D,T)=>[
 page(D,T.avg),
 T.rank&&bigRank(D,T.rank),
 lineUp(D.best,T.best),
-{b:'#1b0326',f:WH,...T.worst,H:112,l:lineLabel(D.worst)+', in the rain',d(t){team(rowsOf(D.worst),t,1);c.lineCap='round';for(let i=0;i<120*FX;i++){const z=.5+(i%7)/9,y=((i*53.700+t*150*z)%140)-20,x=(i*37.300%130)-10-y*.16;if(y>108)continue;c.strokeStyle=`rgba(205,220,255,${.13+.2*(z-.5)})`;c.lineWidth=.22*z;c.beginPath();c.moveTo(x,y);c.lineTo(x-1.100*z,y+7*z);c.stroke()}for(let i=0;i<16*FX;i++){const u=(t*1.700+i*.377)%1,x=12+(i*41+Math.floor(t*1.700+i*.377)*29)%78,y=30+(i*23+Math.floor(t*1.700+i*.377)*17)%74;c.strokeStyle=`rgba(225,235,255,${.4*(1-u)})`;c.lineWidth=.25;c.beginPath();c.ellipse(x,y,2.400*u,.8*u,0,0,TAU);c.stroke()}}},
+lastLight(D.worst,T.worst),
 {b:'#cbb5ee',f:PU,...T.caps,H:102,l:'Captains: '+D.captains.map(x=>x.n+' '+x.count).join(', '),d:capsScene(D)},
 (G=>({b:'#0e6b3a',f:WH,...T.perfect,w:1,H:92,l:D.perfect.length?`In the goal: gameweek ${D.perfect.map(x=>x.gw+' with '+x.n).join(', ')}. The other ${D.weeks-D.perfect.length} wide or over.`:`Nothing in the goal, all ${D.weeks} wide or over`,d(t){
  const{miss,pos,hits,mr}=G;
@@ -276,6 +274,7 @@ addEventListener('popstate',boot);
 const hall=tunnel({cv,c,mk,cl,seg,out,lg,rg,tx,fit,soft,beam,box,cannon,fallc,kit,shirt,IM,UP,TAU,GR,golden,balls,fx:()=>FX});
 const page=news({c,mk,cl,seg,out,back,mix,lg,at,fit,kit,IM,UP,TAU,PU,stand:hall.stand});
 const bigRank=rank({TAU,c,cl,seg,out,io,rg,rr,tx,fnt,num,ord,GR,WH,label:rankLabel});
+const lastLight=spot({c,cl,seg,out,lg,rg,tx,fit,soft,kit,shirt,short,TAU,WH,fx:()=>FX,label:lineLabel});
 const lineUp=pitch({c,cl,seg,out,io,rg,tx,fit,soft,kit,shirt,short,TAU,WH,label:lineLabel});
 const ready=(async()=>{[IM.shade,IM.stad,IM.pitch]=await Promise.all(['shade','stadium','pitch'].map(n=>load(`/wrapped/assets/${n}.webp`)));await Promise.all(['italic 800 20px BC','500 16px Ba','700 16px Ba'].map(f=>document.fonts.load(f)));for(let i=0;i<8;i++)balls.push(football(mk(170,170),i*.9+.3,i*1.700));for(let i=0;i<24;i++)roll.push(football(mk(104,104),i/24*TAU,.5,1))})();
 await ready;boot();prev=null;

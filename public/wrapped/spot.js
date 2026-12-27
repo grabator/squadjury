@@ -1,0 +1,12 @@
+// FPL Wrapped, peti ekran: najgore kolo na istom terenu, ali noću. Svjetla se gase od najslabijeg,
+// a reflektor ostane samo na onom ko je donio najviše (ili na više njih ako su izjednačeni).
+// H su crtački pomoćnici iz wrapped.js
+export function spot(H) {
+const { c, cl, seg, out, lg, rg, tx, fit, soft, kit, shirt, short, TAU, WH, fx, label } = H;
+const rainy=(t,a,n,H0)=>{c.save();c.lineCap='round';c.strokeStyle='#cfe0ff';for(let i=0;i<n*fx();i++){const z=.5+(i%7)/9,y=((i*53.7+t*150*z)%(H0+30))-20,x=(i*37.3%130)-10-y*.12;c.globalAlpha=a*(.5+.5*(z-.5));c.lineWidth=.22*z;c.beginPath();c.moveTo(x,y);c.lineTo(x-.8*z,y+7*z);c.stroke()}c.restore()};
+return(L,T)=>{const mx=Math.max(...L.xi.map(p=>p.pts)),RW=L.rows,H0=126,ys=RW.map((_,j)=>11+j*(H0-35)/Math.max(1,RW.length-1)),all=RW.flatMap((r,j)=>r.map((p,i)=>({p,x:50+(i-(r.length-1)/2)*Math.min(26,96/r.length),y:ys[j],w:Math.min(14.5,86/r.length)}))),dark=all.filter(a=>a.p.pts<mx).sort((a,b)=>a.p.pts-b.p.pts);
+ return{b:'#071425',f:WH,h:T.h,p:T.p,sm:T.sm,H:H0+2,l:label(L)+', at night in the rain',d(t){c.save();c.strokeStyle='rgba(190,215,255,.17)';c.lineWidth=.45;c.strokeRect(.5,.5,99,H0-1);c.strokeRect(24,.5,52,17);c.strokeRect(38,.5,24,6.4);c.beginPath();c.arc(50,17.5,9,.35,Math.PI-.35);c.stroke();c.beginPath();c.arc(50,H0-.5,15,Math.PI,TAU);c.stroke();c.restore();
+  const on=seg(t,2.7,.5);for(const a of all.filter(a=>a.p.pts==mx)){if(!on)continue;c.save();c.globalCompositeOperation='screen';c.globalAlpha=on*(t<3.1?.55+.45*Math.sin(t*40):1);const g=lg(0,-30,0,a.y+14,'rgba(255,246,214,.02)','rgba(255,246,214,.24)');c.fillStyle=g;c.beginPath();c.moveTo(a.x-2,-60);c.lineTo(a.x+2,-60);c.lineTo(a.x+15,a.y+15);c.lineTo(a.x-15,a.y+15);c.fill();c.save();c.translate(a.x,a.y+15);c.scale(1,.24);c.fillStyle=rg(0,0,17,'rgba(255,246,214,.62)','rgba(255,246,214,0)');c.beginPath();c.arc(0,0,17,0,TAU);c.fill();c.restore();c.restore()}
+  for(const a of all){const top=a.p.pts==mx,e=out(seg(t,.2,.6)),off=top?0:seg(t,1+dark.indexOf(a)*.15,.28),al=e*(1-.72*off),w=a.w*(top?1.12:1);c.save();c.globalAlpha=al;soft(a.x,a.y+w*.58,w*.48,w*.08,.45);shirt(kit(a.p.t,0),a.x,a.y-w*.52,w);const q=seg(t,top?2.7:1+dark.indexOf(a)*.15,.3);c.globalAlpha=q*(top?1:.72);tx(a.p.pts,a.x,a.y+w*.6+6.2,top?10:7.2,top?'#ffe27a':WH);c.globalAlpha=e*(top?1:.62);fit(short(a.p.n)+(a.p.cap?` (${a.p.cap})`:''),a.x,a.y+w*.6+11,4.3,a.w*1.24,WH);c.restore()}
+  rainy(t,.34,70,H0)}}};
+}
