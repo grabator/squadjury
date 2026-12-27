@@ -270,9 +270,9 @@ export const LINES = {
     ['nijedan', (D, f) => f.used === 0, () => `Nobody has told you about the button, have they.`]
   ],
   typeAsk: [
-    ['uvijek', () => true, () => `The balls are in the pot. Nobody has ever wanted The Sheep.`],
-    ['uvijek', () => true, () => `Six balls, one verdict. The draw is not rigged, your season was.`],
-    ['uvijek', () => true, () => `Please remain seated. The Accountant has already checked the bowl.`],
+    ['uvijek', () => true, () => `Twelve balls, one verdict. The draw is not rigged, your season was.`],
+    ['uvijek', () => true, () => `The balls are in the bowl. Nobody has ever wanted The Sheep.`],
+    ['uvijek', () => true, () => `Please remain seated. The Accountant has already counted the balls.`],
     ['uvijek', () => true, () => `Somebody warm up the hands. This one is permanent.`]
   ],
   'The Gambler': [
@@ -317,6 +317,48 @@ export const LINES = {
     ['uvijek', () => true, () => `Sensible picks, sensible captains, sensible shoes.`],
     ['uvijek', () => true, () => `Your rank graph looks like a well kept hedge.`],
     ['uvijek', () => true, () => `Nothing went badly wrong. It is all in the folder, in date order.`]
+  ],
+  'The Hipster': [
+    ['uvijek', () => true, (D) => `Your average starter is owned by ${Math.round(D.traits.own)}% of the game. You liked them before they scored.`],
+    ['uvijek', () => true, () => `If a player gets popular, you take it personally.`],
+    ['uvijek', () => true, () => `Your team is on vinyl. The rest of us are still looking for the shop.`],
+    ['iznad prosjeka', (D) => D.diff > 0, () => `Nobody else has this team, and it is beating the average. Please act surprised.`],
+    ['ispod prosjeka', (D) => D.diff <= 0, () => `Nobody else has this team. The table has a theory about why.`]
+  ],
+  'The Professor': [
+    ['bar 3 pogođena kapitena', (D, f) => f.hit >= 3, (D, f) => `${W(f.hit)} perfect captains from ${f.n}. You did the reading and it shows.`],
+    ['uvijek', (D) => D.diff > 0, (D) => `${many(D.diff, 'point')} above average. Somewhere there is a spreadsheet, and it has tabs.`],
+    ['uvijek', () => true, () => `You don't have opinions about players. You have findings.`],
+    ['uvijek', () => true, () => `Your group chat asks you first and thanks you last.`],
+    ['uvijek', () => true, () => `Annoyingly sensible, and annoyingly right. Class dismissed.`]
+  ],
+  'The Loyalist': [
+    ['uvijek', () => true, (D) => `Your regulars have been there for ${Math.round(D.traits.keep * 100)}% of the season. They have their own mugs.`],
+    ['jedan kapiten bar pola kola', (D, f) => f.topC.count >= f.n / 2 && f.n > 3, (D, f) => `${f.topC.n} was captain ${times(f.topC.count)}. You two should get matching towels.`],
+    ['uvijek', () => true, () => `One bad week is not a reason to leave. Neither, apparently, are four.`],
+    ['uvijek', () => true, () => `You don't drop players. You wait for them to feel better.`],
+    ['uvijek', () => true, () => `Your squad has a family photo, and everybody in it still plays for you.`]
+  ],
+  'The Panic Buyer': [
+    ['plaćeni minusi', (D) => D.moves.hits > 0, (D) => `${D.moves.hits} points spent on hits. The deadline sees you coming and rubs its hands.`],
+    ['najgori transfer', (D) => D.moves.worst, (D) => `${D.moves.worst.out.n} out, ${D.moves.worst.in.n} in. It made sense at the time, which was one minute to the deadline.`],
+    ['uvijek', () => true, () => `One bad Saturday and the whole shop is in your basket.`],
+    ['uvijek', () => true, () => `You read one injury rumour and did all the rest yourself.`],
+    ['uvijek', () => true, () => `Calm down. The next gameweek is not going anywhere without you.`]
+  ],
+  'The Late Bloomer': [
+    ['uvijek', (D) => D.rank < D.ranks[0].rank, (D) => `From ${ord(D.ranks[0].rank)} to ${ord(D.rank)}. You were not late, you were making an entrance.`],
+    ['uvijek', () => true, () => `The first part of your season was a warm-up. Nobody told the table.`],
+    ['uvijek', () => true, () => `Slow start, strong middle. Like a good sofa.`],
+    ['uvijek', () => true, () => `Everyone who laughed at you in autumn has gone very quiet.`],
+    ['uvijek', () => true, () => `Your rank woke up, had a coffee and got on with it.`]
+  ],
+  'The August Hero': [
+    ['uvijek', (D, f) => f.bestR.gw < f.n / 2 && f.bestR.rank < D.rank, (D, f) => `Best rank of the season: ${ord(f.bestR.rank)}, in gameweek ${f.bestR.gw}. You still mention it at dinner.`],
+    ['uvijek', () => true, () => `If the season ended in August, there would be a statue.`],
+    ['uvijek', () => true, () => `You peaked early, like a firework in a car park.`],
+    ['uvijek', () => true, () => `A great start. The rest of the season would like to be left out of this.`],
+    ['uvijek', () => true, () => `You still have the screenshot. We know you do.`]
   ],
   card: [
     ['uvijek', () => true, (D) => `After gameweek ${D.last}. Post it before the next one ruins it.`],

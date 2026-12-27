@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { compute, autoSubs, topPercent } from '../public/wrapped/stats.js';
+import { compute, autoSubs, topPercent, TYPES } from '../public/wrapped/stats.js';
+import { LINES, write } from '../public/wrapped/copy.js';
 
 // sačuvani odgovori API-ja za tim 15185, kola 1 do 16 (kolo 17 je u historiji, ali nije završeno i ne smije se računati)
 const data = JSON.parse(readFileSync(new URL('./fixtures/wrapped-15185.json', import.meta.url)));
@@ -56,7 +57,7 @@ test('wrapped: bez završenog kola nema priče', () => {
 });
 
 test('wrapped: tip i tekstovi za 15185', async () => {
-  const { write, LINES, linesFor } = await import('../public/wrapped/copy.js');
+  const { linesFor } = await import('../public/wrapped/copy.js');
   assert.equal(s.type, 'The Gambler');
   const c = write(s);
   assert.match(c.best.p, /Bruno got 69, the other ten got 49/);
@@ -77,4 +78,12 @@ test('kapiteni po kolima: jedan za svako kolo, zbir kao u spisku, zaostatak 0 je
   assert.equal(s.shots.length, s.weeks);
   assert.deepEqual(s.shots.filter((x) => x.hit).map((x) => x.gw), s.perfect.map((x) => x.gw));
   assert.ok(s.shots.every((x) => x.gap >= 0 && x.hit === (x.gap === 0)));
+});
+
+test('tip menadžera: 12 tipova, svaki ima svoje fore, a pobjednik ispunjava svoj uslov', () => {
+  assert.equal(Object.keys(TYPES).length, 12);
+  for (const t of Object.keys(TYPES)) assert.ok(LINES[t]?.length >= 5, t);
+  assert.deepEqual(Object.keys(TYPES).sort(), s.scores.map((x) => x.type).sort());
+  assert.ok(s.scores[0].fits && TYPES[s.type].need(s.traits));
+  for (const t of Object.keys(TYPES)) { const w = write({ ...s, type: t }).type; assert.ok(w.p2 && !/undefined|NaN/.test(w.p2), t); }
 });

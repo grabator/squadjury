@@ -29,19 +29,26 @@ export function topPercent(rank, total) {
 }
 
 // tip menadžera: svaka osobina se poredi sa prosjekom stvarnih timova (NORM = [prosjek, odstupanje]), najviši zbir pobjeđuje.
-// mid, sd i plus poravnavaju tipove da nijedan ne uzme više od trećine (podešeno na 81 stvarnom timu, kola 1 do 16)
-export const NORM = { caps: [0.96,0.56], early: [1.61,1.28], jump: [0.54,0.52], own: [24.82,6.05], lm: [0.77,0.43], hits: [0.77,2.16], bench: [8.57,3.58], left: [1.8,1.61], zeros: [0.12,0.25], same: [0.1,0.1] };
-const TYPES = {
-  'The Gambler': { w: { caps: 1, early: 0.7, jump: 0.5 }, mid: -0.01, sd: 1.86, plus: -0.53 },
-  'The Sheep': { w: { own: 1.2, caps: -0.25 }, mid: 0.02, sd: 1.11, plus: -0.41 },
-  'The Tinkerer': { w: { lm: 1.1, hits: 0.7 }, mid: -0.11, sd: 1.27, plus: 0.17 },
-  'The Hoarder': { w: { bench: 1.2, left: 0.35 }, mid: 0.01, sd: 1.09, plus: -0.1 },
-  'The Ghost': { w: { lm: -1.1, zeros: 0.7, same: 0.5, early: -0.3 }, mid: -0.02, sd: 1.67, plus: 0.55 },
-  'The Accountant': { w: { jump: -0.7, hits: -0.8, caps: -0.4, zeros: -0.4 }, mid: 0.11, sd: 0.81, plus: 0.33 }
+// need je uslov da tip uopšte dolazi u obzir. mid, sd i plus poravnavaju tipove da nijedan ne preovlada
+// (podešeno na 81 stvarnom timu, kola 1 do 16: svaki od 12 tipova dobije 5 do 8 timova)
+export const NORM = { caps: [0.977, 0.578], early: [1.62, 1.275], jump: [0.537, 0.506], own: [24.779, 5.929], lm: [0.778, 0.431], hits: [0.635, 1.51], bench: [8.547, 3.542], left: [1.78, 1.616], zeros: [0.112, 0.205], same: [0.094, 0.096], perf: [0.211, 0.081], over: [4.493, 9.68], keep: [0.832, 0.11], waste: [0.244, 0.16], trend: [1.806, 3.46] };
+export const TYPES = {
+  'The Gambler': { w: { caps: 1, early: 0.7, jump: 0.5 }, need: (t) => t.caps > NORM.caps[0] || t.early > NORM.early[0], mid: -0.011, sd: 1.857, plus: 0.09 },
+  'The Sheep': { w: { own: 1.2, caps: -0.25 }, need: (t) => t.own > NORM.own[0], mid: 0.022, sd: 1.131, plus: 0.07 },
+  'The Tinkerer': { w: { lm: 1.1, hits: 0.4 }, need: (t) => t.moves > 1, mid: -0.076, sd: 1.181, plus: 0.33 },
+  'The Hoarder': { w: { bench: 1.2, left: 0.35 }, need: (t) => t.bench > NORM.bench[0], mid: 0.012, sd: 1.098, plus: -0.15 },
+  'The Ghost': { w: { lm: -1.1, zeros: 0.7, same: 0.5, early: -0.3 }, need: (t) => t.moves < 0.6 && t.hits === 0, mid: -0.018, sd: 1.752, plus: -0.02 },
+  'The Accountant': { w: { jump: -0.7, hits: -0.8, caps: -0.4, zeros: -0.4 }, need: (t) => t.moves > 0 && t.hits < 0.5 && t.jump < NORM.jump[0], mid: 0.108, sd: 0.804, plus: -0.34 },
+  'The Hipster': { w: { own: -1.2, perf: -0.1 }, need: (t) => t.own < NORM.own[0], mid: -0.019, sd: 1.204, plus: -0.17 },
+  'The Professor': { w: { perf: 0.9, over: 0.8, bench: -0.3 }, need: (t) => t.over > 0 && t.perf > 0, mid: -0.012, sd: 1.28, plus: 0.22 },
+  'The Loyalist': { w: { keep: 1, caps: -0.7 }, need: (t) => t.keep > NORM.keep[0] && t.moves > 0, mid: 0.006, sd: 1.502, plus: -0.15 },
+  'The Panic Buyer': { w: { hits: 1, waste: 0.6, lm: 0.2 }, need: (t) => t.hits > 0 && t.waste > 0, mid: -0.104, sd: 1.199, plus: 0.21 },
+  'The Late Bloomer': { w: { trend: 1.2 }, need: (t) => t.trend > 0.3, mid: -0.072, sd: 1.084, plus: -0.56 },
+  'The August Hero': { w: { trend: -1.2 }, need: (t) => t.trend < -0.3 && t.first === 1, mid: 0.072, sd: 1.084, plus: 0.45 }
 };
 export function typeScores(t) {
   const v = { ...t, lm: Math.log2(1 + t.moves) }, z = (k) => Math.max(-2, Math.min(2, (v[k] - NORM[k][0]) / NORM[k][1]));
-  return Object.entries(TYPES).map(([type, d]) => ({ type, score: (Object.entries(d.w).reduce((a, [k, w]) => a + w * z(k), 0) - d.mid) / d.sd + d.plus })).sort((a, b) => b.score - a.score);
+  return Object.entries(TYPES).map(([type, d]) => ({ type, fits: d.need(t), score: (Object.entries(d.w).reduce((a, [k, w]) => a + w * z(k), 0) - d.mid) / d.sd + d.plus })).sort((a, b) => b.fits - a.fits || b.score - a.score);
 }
 
 export function compute(season, { entry, history, transfers = [], picks }) {
@@ -143,7 +150,14 @@ export function compute(season, { entry, history, transfers = [], picks }) {
   const jumps = ranks.slice(1).map((r, i) => Math.abs(Math.log2(r.rank / ranks[i].rank)));
   const same = gws.slice(1).filter((g, i) => { const a = new Set(picks[gws[i]].picks.filter((p) => p.position <= 11).map((p) => p.element)); return picks[g].picks.filter((p) => p.position <= 11).every((p) => a.has(p.element)); }).length;
 
+  // koliko dugo ostaju: prosječan dio sezone koji je u timu provelo 11 najdužih
+  const long = players.map((x) => x.owned).sort((a, b) => b - a).slice(0, 11);
+  // smjer: rang na trećini sezone prema sadašnjem (plus je napredak)
+  const third = ranks[Math.floor((ranks.length - 1) / 3)];
+
   const traits = {
+    first: gws[0], perf: perfect.length / gws.length, over: (total - average) / gws.length, keep: sum(long) / long.length / gws.length,
+    waste: paid.length ? paid.filter((m) => m.diff < 0).length / paid.length : 0, trend: ranks.length > 3 ? Math.log2(third.rank / rank) : 0,
     own: sum(xiOwn) / xiOwn.length, zeros: zeros / gws.length, jump: jumps.length ? sum(jumps) / jumps.length : 0,
     same: gws.length > 1 ? same / (gws.length - 1) : 0, moves: paid.length / gws.length, hits: hits / gws.length,
     caps: captains.length / Math.sqrt(gws.length), bench: bench / gws.length,
