@@ -122,7 +122,7 @@ const keep=()=>{if(cv.width>1&&IM.stad&&t0){prev??=mk(cv.width,cv.height);prev.g
 const go=s=>{theme(s);measure();t0=performance.now();if(still){if(s.p2)swap();draw(99)}};
 const show=i=>{keep();k=(i+S.length)%S.length;const s=S[k];sw=0;const p=el('p','u'),sec=el('section','s');
  if(s.h.length)sec.append(el('h2'));
- if(s.card){const a=el('a','',`Try another team`);a.href='/wrapped/';const sh=el('button','cp','Share card'),cp=el('button','cp ol','Copy text for X');sh.id='sh';cp.id='cp';sec.append(poster(),el('div','acts',sh,cp),p);p.append(el('span','sm',s.p+' ',a))}
+ if(s.card){const a=el('a','',`Try another team`);a.href='/wrapped/';const cp=el('button','cp','Post on X'),sh=el('button','cp ol','Share card');sh.id='sh';cp.id='cp';sec.append(poster(),el('div','acts',cp,sh),p);p.append(el('span','sm',s.p+' ',a))}
  else{sec.append(el('div','art'),p);para(p,s.p,s.p2?'':s.sm)}
  $('view').replaceChildren(sec);if(s.h.length)lines(sec.querySelector('h2'),s.h);if(s.p2)p.style.minHeight=s.ml||'4.02em';
  if(s.card)makeCard()
@@ -181,7 +181,14 @@ const makeCard=async()=>{if(blob)return blob;const d=D;return blob=await new Pro
 const save=b=>{const a=el('a'),u=URL.createObjectURL(b);a.href=u;a.download='fpl-wrapped.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 const shareCard=async btn=>{const b=await makeCard();if(!b)return;const file=new File([b],'fpl-wrapped.png',{type:'image/png'});
  if(navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file]});return}catch(e){if(e.name=='AbortError')return}save(b);btn.textContent='Image saved'};
-$('view').addEventListener('click',async e=>{if(e.target.id=='sh')shareCard(e.target);if(e.target.id=='cp')try{await navigator.clipboard.writeText(xText(D));e.target.textContent='Copied'}catch{e.target.textContent='Copy is blocked here'}});
+/* objava na X: telefon otvori dijeljenje sa slikom i tekstom. X ne dozvoljava da stranica sama prikači sliku,
+   pa se na računaru slika kopira, otvori se objava sa tekstom i slika se samo zalijepi */
+const say=(b,s)=>{b.textContent=s;clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent='Post on X',9000)};
+const postX=async btn=>{const text=xText(D),b=blob||await makeCard();if(!b)return;const file=new File([b],'fpl-wrapped.png',{type:'image/png'});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file],text})){navigator.clipboard?.writeText(text).catch(()=>{});try{await navigator.share({files:[file],text});return}catch(e){if(e.name=='AbortError')return}}
+ let ok=true;try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})])}catch{ok=false;save(b)}
+ say(btn,ok?`Now paste: ${/Mac/.test(navigator.platform)?'Cmd':'Ctrl'}+V`:'Now add the image');window.open('https://x.com/intent/post?text='+encodeURIComponent(text),'_blank','noopener')};
+$('view').addEventListener('click',e=>{if(e.target.id=='sh')shareCard(e.target);if(e.target.id=='cp')postX(e.target)});
 
 /* ---------- pokretanje ---------- */
 $('nx').onclick=next;$('pv').onclick=back1;addEventListener('resize',()=>{measure();if(mode=='story')shrink($('view').querySelectorAll('h2 i,.tn span,.stt b'));if(still)draw(99)});
