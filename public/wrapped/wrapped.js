@@ -6,6 +6,7 @@ import { dressing } from './dressing.js';
 import { tunnel } from './tunnel.js';
 import { news } from './news.js';
 import { rank } from './rank.js';
+import { pitch } from './pitch.js';
 
 /* samo boje dresova, bez grbova: tijelo, rukavi, rub, pruge (svih 20 klubova, XX je rezerva za nepoznat klub) */
 const K={ME:['#00d882','#00d882','#2c073a'],MUN:['#d3141f','#d3141f','#fff'],ARS:['#dd1a26','#f4f4f4','#dd1a26'],SUN:['#e01c26','#e01c26','#151515','#f4f4f4'],BHA:['#1b5fd0','#1b5fd0','#fff','#f4f4f4'],MCI:['#7fc3ee','#7fc3ee','#fff'],BRE:['#dc1c26','#dc1c26','#151515','#f4f4f4'],CHE:['#1a3cc0','#1a3cc0','#fff'],TOT:['#f4f4f6','#1b2450','#1b2450'],EVE:['#1c4cc4','#1c4cc4','#fff'],CRY:['#1a4db8','#c91d2c','#c91d2c','#c91d2c'],BOU:['#cc1a26','#1a1a1a','#1a1a1a','#1a1a1a'],NEW:['#1b1b1d','#1b1b1d','#f4f4f4','#f4f4f4'],AVL:['#7a1239','#95bfe5','#95bfe5'],COV:['#79c0ea','#79c0ea','#12224f'],HUL:['#f29a1f','#f29a1f','#151515','#151515'],IPS:['#2256b8','#f4f4f4','#f4f4f4'],LEE:['#f6f6f4','#f6f6f4','#1d3f94'],NFO:['#d3202b','#d3202b','#f6f2ee'],XX:['#6b6478','#6b6478','#f4f4f4'],
@@ -112,7 +113,7 @@ const story=(D,T)=>[
 {b:'#2c073a',f:WH,...T.intro,n:'Kick off',H:112,l:`${D.name} walks down a red carpet past trophies and pictures, and out into a full stadium`,d:hall.scene(D)},
 page(D,T.avg),
 T.rank&&bigRank(D,T.rank),
-{b:'#00d882',f:PU,...T.best,H:112,l:lineLabel(D.best),d(t){team(rowsOf(D.best),t)}},
+lineUp(D.best,T.best),
 {b:'#1b0326',f:WH,...T.worst,H:112,l:lineLabel(D.worst)+', in the rain',d(t){team(rowsOf(D.worst),t,1);c.lineCap='round';for(let i=0;i<120*FX;i++){const z=.5+(i%7)/9,y=((i*53.700+t*150*z)%140)-20,x=(i*37.300%130)-10-y*.16;if(y>108)continue;c.strokeStyle=`rgba(205,220,255,${.13+.2*(z-.5)})`;c.lineWidth=.22*z;c.beginPath();c.moveTo(x,y);c.lineTo(x-1.100*z,y+7*z);c.stroke()}for(let i=0;i<16*FX;i++){const u=(t*1.700+i*.377)%1,x=12+(i*41+Math.floor(t*1.700+i*.377)*29)%78,y=30+(i*23+Math.floor(t*1.700+i*.377)*17)%74;c.strokeStyle=`rgba(225,235,255,${.4*(1-u)})`;c.lineWidth=.25;c.beginPath();c.ellipse(x,y,2.400*u,.8*u,0,0,TAU);c.stroke()}}},
 {b:'#cbb5ee',f:PU,...T.caps,H:102,l:'Captains: '+D.captains.map(x=>x.n+' '+x.count).join(', '),d:capsScene(D)},
 (G=>({b:'#0e6b3a',f:WH,...T.perfect,w:1,H:92,l:D.perfect.length?`In the goal: gameweek ${D.perfect.map(x=>x.gw+' with '+x.n).join(', ')}. The other ${D.weeks-D.perfect.length} wide or over.`:`Nothing in the goal, all ${D.weeks} wide or over`,d(t){
@@ -214,7 +215,7 @@ const show=i=>{keep();k=(i+S.length)%S.length;const s=S[k];sw=0;const p=el('p','
 /* ako telefon ne stiže 45 slika u sekundi, smanji konfete, kišu i rezoluciju */
 let fr=0,f0=0,lv=0;
 const pace=n=>{if(!f0||n-f0>4000){f0=n;fr=0;return}fr++;if(n-f0<1500)return;const fps=fr*1000/(n-f0);f0=n;fr=0;if(fps<45&&lv<3){lv++;[FX,Q]=[[1,2],[.6,1.5],[.4,1.2],[.25,1]][lv];measure()}};
-const loop=n=>{const t=(n-t0)/1000;draw(Math.max(0,t));if(S[k].p2&&!sw&&t>S[k].at)swap();pace(n);requestAnimationFrame(loop)};
+const loop=n=>{const t=(n-t0)/1000;pace(n);draw(Math.max(0,t));if(S[k].p2&&!sw&&t>S[k].at)swap();requestAnimationFrame(loop)};
 addEventListener('visibilitychange',()=>{f0=0});
 const next=()=>show(k+1),back1=()=>{if(k)show(k-1)};
 
@@ -275,6 +276,7 @@ addEventListener('popstate',boot);
 const hall=tunnel({cv,c,mk,cl,seg,out,lg,rg,tx,fit,soft,beam,box,cannon,fallc,kit,shirt,IM,UP,TAU,GR,golden,balls,fx:()=>FX});
 const page=news({c,mk,cl,seg,out,back,mix,lg,at,fit,kit,IM,UP,TAU,PU,stand:hall.stand});
 const bigRank=rank({TAU,c,cl,seg,out,io,rg,rr,tx,fnt,num,ord,GR,WH,label:rankLabel});
+const lineUp=pitch({c,cl,seg,out,io,rg,tx,fit,soft,kit,shirt,short,TAU,WH,label:lineLabel});
 const ready=(async()=>{[IM.shade,IM.stad,IM.pitch]=await Promise.all(['shade','stadium','pitch'].map(n=>load(`/wrapped/assets/${n}.webp`)));await Promise.all(['italic 800 20px BC','500 16px Ba','700 16px Ba'].map(f=>document.fonts.load(f)));for(let i=0;i<8;i++)balls.push(football(mk(170,170),i*.9+.3,i*1.700));for(let i=0;i<24;i++)roll.push(football(mk(104,104),i/24*TAU,.5,1))})();
 await ready;boot();prev=null;
 /* za provjeru: ekran i u sekundi t */
