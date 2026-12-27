@@ -83,6 +83,7 @@ export function compute(season, { entry, history, transfers = [], picks }) {
   const caps = new Map();
   for (const g of gws) for (const p of picks[g].picks) if (p.is_captain) { const c = caps.get(p.element) || { id: p.element, n: pl(p.element).n, count: 0, first: g }; c.count++; caps.set(p.element, c); }
   const captains = [...caps.values()].sort((a, b) => b.count - a.count || a.first - b.first);
+  const armband = gws.flatMap((g) => picks[g].picks.filter((p) => p.is_captain).map((p) => ({ gw: g, id: p.element, n: pl(p.element).n })));
 
   // 5. pogođen kapiten
   const perfect = [];
@@ -90,6 +91,13 @@ export function compute(season, { entry, history, transfers = [], picks }) {
     const on = picks[g].picks.filter((p) => p.multiplier > 0), c = on.find((p) => p.multiplier >= 2);
     if (c && P(c.element, g) >= Math.max(...on.map((p) => P(p.element, g)))) perfect.push({ gw: g, id: c.element, n: pl(c.element).n });
   }
+
+  // svako kolo: koliko je kapiten zaostao za najboljim u timu (0 je pogodak)
+  const shots = gws.map((g) => {
+    const on = picks[g].picks.filter((p) => p.multiplier > 0), c = on.find((p) => p.multiplier >= 2), own = c || picks[g].picks.find((p) => p.is_captain);
+    const best = on.reduce((a, p) => (P(p.element, g) > P(a.element, g) ? p : a), c || on[0]), pts = c ? P(c.element, g) : 0;
+    return { gw: g, n: own ? pl(own.element).n : '?', pts, best: pl(best.element).n, top: P(best.element, g), gap: P(best.element, g) - pts, hit: perfect.some((x) => x.gw === g) };
+  });
 
   // 6. klupa
   const bench = sum(gws.map((g) => cur[g].points_on_bench || 0));
@@ -147,7 +155,7 @@ export function compute(season, { entry, history, transfers = [], picks }) {
     gws, first: gws[0], last, weeks: gws.length, total, average, diff: total - average,
     weekly: gws.map((g) => ({ gw: g, points: net(g), avg: season.avg[at[g]], dir: arrows.find((x) => x.gw === g)?.dir ?? 0 })),
     ranks, arrows, green, red, streak, rank, top: rank ? topPercent(rank, season.total) : null,
-    best: line(bestGw), worst: line(worstGw), captains, perfect, bench, benchTop, benchTwice,
+    best: line(bestGw), worst: line(worstGw), captains, armband, perfect, shots, bench, benchTop, benchTwice,
     moves: { all: moves.length, paid: paid.length, hits, best: bestMove, worst: worstMove },
     untouched, untouchedBy, untouchedCaptain: pl(cap).n, gain: total - untouched,
     star: players[0], runners: players.slice(1, 3), chips,

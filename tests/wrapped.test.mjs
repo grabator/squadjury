@@ -70,3 +70,11 @@ test('wrapped: tip i tekstovi za 15185', async () => {
   assert.ok(!linesFor('moves', { ...s, id: 1 }).some((t) => /Eze Come/.test(t)));
   for (const [k, rows] of Object.entries(LINES)) { assert.ok(rows.length >= 4, k); for (const r of rows) assert.ok(!/[\u2014\u{1F300}-\u{1FAFF}]/u.test(String(r[2])), k); }
 });
+
+test('kapiteni po kolima: jedan za svako kolo, zbir kao u spisku, zaostatak 0 je pogodak', () => {
+  assert.equal(s.armband.length, s.weeks);
+  for (const c of s.captains) assert.equal(s.armband.filter((a) => a.id === c.id).length, c.count);
+  assert.equal(s.shots.length, s.weeks);
+  assert.deepEqual(s.shots.filter((x) => x.hit).map((x) => x.gw), s.perfect.map((x) => x.gw));
+  assert.ok(s.shots.every((x) => x.gap >= 0 && x.hit === (x.gap === 0)));
+});

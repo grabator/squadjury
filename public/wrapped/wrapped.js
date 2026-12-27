@@ -8,6 +8,7 @@ import { news } from './news.js';
 import { rank } from './rank.js';
 import { pitch } from './pitch.js';
 import { spot } from './spot.js';
+import { band } from './band.js';
 
 /* samo boje dresova, bez grbova: tijelo, rukavi, rub, pruge (svih 20 klubova, XX je rezerva za nepoznat klub) */
 const K={ME:['#00d882','#00d882','#2c073a'],MUN:['#d3141f','#d3141f','#fff'],ARS:['#dd1a26','#f4f4f4','#dd1a26'],SUN:['#e01c26','#e01c26','#151515','#f4f4f4'],BHA:['#1b5fd0','#1b5fd0','#fff','#f4f4f4'],MCI:['#7fc3ee','#7fc3ee','#fff'],BRE:['#dc1c26','#dc1c26','#151515','#f4f4f4'],CHE:['#1a3cc0','#1a3cc0','#fff'],TOT:['#f4f4f6','#1b2450','#1b2450'],EVE:['#1c4cc4','#1c4cc4','#fff'],CRY:['#1a4db8','#c91d2c','#c91d2c','#c91d2c'],BOU:['#cc1a26','#1a1a1a','#1a1a1a','#1a1a1a'],NEW:['#1b1b1d','#1b1b1d','#f4f4f4','#f4f4f4'],AVL:['#7a1239','#95bfe5','#95bfe5'],COV:['#79c0ea','#79c0ea','#12224f'],HUL:['#f29a1f','#f29a1f','#151515','#151515'],IPS:['#2256b8','#f4f4f4','#f4f4f4'],LEE:['#f6f6f4','#f6f6f4','#1d3f94'],NFO:['#d3202b','#d3202b','#f6f2ee'],XX:['#6b6478','#6b6478','#f4f4f4'],
@@ -86,10 +87,6 @@ const sign=n=>(n>0?'+':n<0?'-':'')+many(Math.abs(n),'point');
 const short=n=>n.length>10&&n.includes('-')?n[0]+'.-'+n.slice(n.indexOf('-')+1):n;
 const lineLabel=L=>`Your gameweek ${L.gw} line-up, ${many(L.points,'point')}: `+L.xi.map(p=>p.n+' '+p.pts).join(', ');
 const rankLabel=D=>{if(D.ranks.length<2)return'';const b=D.ranks.reduce((a,x)=>x.rank<a.rank?x:a),w=D.ranks.reduce((a,x)=>x.rank>a.rank?x:a);return`Overall rank: best ${ord(b.rank)} after gameweek ${b.gw}, worst ${ord(w.rank)} after gameweek ${w.gw}, ${ord(D.rank)} after gameweek ${D.last}. ${many(D.green,'green arrow')}, ${many(D.red,'red arrow')}, ${many(D.streak,'green arrow')} in a row`};
-/* trake kapitena: 1 do 3 su veće, preko 9 se skupljaju u devetu */
-const capsScene=D=>{const L=D.captains.length>9?[...D.captains.slice(0,8).map(x=>[x.n,x.count]),[`+${D.captains.length-8} more`,1,'+'+(D.captains.length-8)]]:D.captains.map(x=>[x.n,x.count]),n=L.length;
- const at1=n==1?[[50,14,66]]:n==2?[[26,24,44],[74,24,44]]:n==3?[[26,6,40],[74,6,40],[50,54,40]]:n==4?[[27,8,36],[73,8,36],[27,54,36],[73,54,36]]:L.map((_,i)=>[17+i%3*33,(n<7?22:5)+(i/3|0)*34,28]);if(n==5)at1.splice(3,2,[33.5,56,28],[66.5,56,28]);
- return t=>L.forEach(([m,q,k2],i)=>{const s=seg(t,.4+i*.24,.9);if(!s)return;const e=out(s),[x,y,w]=at1[i];c.save();c.globalAlpha=cl(s*3);cloth(x,y+(1-e)*-16,w,m,q,Math.cos((1-e)*Math.PI*2.500+Math.sin(t*.9+i)*.10),k2);c.restore()})};
 /* gol: pogođena kola u mreži, ostala pored ili preko; što ih je više, lopte su manje */
 const goalPlan=D=>{const H=D.perfect.map(x=>x.gw),miss=D.gws.filter(g=>!H.includes(g)),n=H.length,m=miss.length;
  let pos=[[7,13],[21,6],[35.500,11],[50,4],[64.500,11],[79,6],[93,13],[4,31],[96,31],[4,48],[96,48],[5,64],[95,64],[50,16]],mr=4;
@@ -113,7 +110,7 @@ page(D,T.avg),
 T.rank&&bigRank(D,T.rank),
 lineUp(D.best,T.best),
 lastLight(D.worst,T.worst),
-{b:'#cbb5ee',f:PU,...T.caps,H:102,l:'Captains: '+D.captains.map(x=>x.n+' '+x.count).join(', '),d:capsScene(D)},
+oneBand(D,T.caps),
 (G=>({b:'#0e6b3a',f:WH,...T.perfect,w:1,H:92,l:D.perfect.length?`In the goal: gameweek ${D.perfect.map(x=>x.gw+' with '+x.n).join(', ')}. The other ${D.weeks-D.perfect.length} wide or over.`:`Nothing in the goal, all ${D.weeks} wide or over`,d(t){
  const{miss,pos,hits,mr}=G;
  c.save();c.beginPath();c.moveTo(-10,73);c.lineTo(110,73);c.lineTo(120,100);c.lineTo(-20,100);c.clip();c.drawImage(IM.pitch,0,500,880,360,-14,72,128,28);c.fillStyle=lg(0,73,0,100,'#0e6b3a00',[.45,'#0e6b3a30'],'#0e6b3a');c.fillRect(-20,72,140,29);c.restore();
@@ -275,6 +272,7 @@ const hall=tunnel({cv,c,mk,cl,seg,out,lg,rg,tx,fit,soft,beam,box,cannon,fallc,ki
 const page=news({c,mk,cl,seg,out,back,mix,lg,at,fit,kit,IM,UP,TAU,PU,stand:hall.stand});
 const bigRank=rank({TAU,c,cl,seg,out,io,rg,rr,tx,fnt,num,ord,GR,WH,label:rankLabel});
 const lastLight=spot({c,cl,seg,out,lg,rg,tx,fit,soft,kit,shirt,short,TAU,WH,fx:()=>FX,label:lineLabel});
+const oneBand=band({c,mk,cl,seg,out,lg,tx,fit,fnt,soft,short,UP,TAU,PU});
 const lineUp=pitch({c,cl,seg,out,io,rg,tx,fit,soft,kit,shirt,short,TAU,WH,label:lineLabel});
 const ready=(async()=>{[IM.shade,IM.stad,IM.pitch]=await Promise.all(['shade','stadium','pitch'].map(n=>load(`/wrapped/assets/${n}.webp`)));await Promise.all(['italic 800 20px BC','500 16px Ba','700 16px Ba'].map(f=>document.fonts.load(f)));for(let i=0;i<8;i++)balls.push(football(mk(170,170),i*.9+.3,i*1.700));for(let i=0;i<24;i++)roll.push(football(mk(104,104),i/24*TAU,.5,1))})();
 await ready;boot();prev=null;
