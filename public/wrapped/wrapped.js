@@ -2,6 +2,7 @@
 import { compute, playedGws } from './stats.js';
 import { write, xText, many, ord, LOADING, ERRORS } from './copy.js';
 import { drawCard, teamLines } from './card.js';
+import { dressing } from './dressing.js';
 
 /* samo boje dresova, bez grbova: tijelo, rukavi, rub, pruge (svih 20 klubova, XX je rezerva za nepoznat klub) */
 const K={ME:['#00d882','#00d882','#2c073a'],MUN:['#d3141f','#d3141f','#fff'],ARS:['#dd1a26','#f4f4f4','#dd1a26'],SUN:['#e01c26','#e01c26','#151515','#f4f4f4'],BHA:['#1b5fd0','#1b5fd0','#fff','#f4f4f4'],MCI:['#7fc3ee','#7fc3ee','#fff'],BRE:['#dc1c26','#dc1c26','#151515','#f4f4f4'],CHE:['#1a3cc0','#1a3cc0','#fff'],TOT:['#f4f4f6','#1b2450','#1b2450'],EVE:['#1c4cc4','#1c4cc4','#fff'],CRY:['#1a4db8','#c91d2c','#c91d2c','#c91d2c'],BOU:['#cc1a26','#1a1a1a','#1a1a1a','#1a1a1a'],NEW:['#1b1b1d','#1b1b1d','#f4f4f4','#f4f4f4'],AVL:['#7a1239','#95bfe5','#95bfe5'],COV:['#79c0ea','#79c0ea','#12224f'],HUL:['#f29a1f','#f29a1f','#151515','#151515'],IPS:['#2256b8','#f4f4f4','#f4f4f4'],LEE:['#f6f6f4','#f6f6f4','#1d3f94'],NFO:['#d3202b','#d3202b','#f6f2ee'],XX:['#6b6478','#6b6478','#f4f4f4'],
@@ -231,17 +232,21 @@ addEventListener('visibilitychange',()=>{f0=0});
 const next=()=>show(k+1),back1=()=>{if(k)show(k-1)};
 
 /* ---------- početni ekran i učitavanje ---------- */
-const intro0=(name,num)=>function(t){const on=i=>{const s=t-.3-i*.25;return s<0?0:s<.09?1:s<.17?.2:s<.26?.9:1};[[4,-12,-.30],[96,-12,.30],[28,-16,-.10],[72,-16,.10]].forEach(([x,y,a],i)=>beam(x,y,a+Math.sin(t*.5+i)*.04,135,24,.36*on(i)));soft(50,103,34,4.500,.6);shirt(kit('ME',1,name,num),50,1,95,Math.cos(Math.sin(t*.8)*.33))};
-const START={b:'#2c073a',f:WH,H:104,l:'A green shirt with the number 26 under stadium floodlights',d:intro0('YOU','26')};
+/* upisani ID, broj po broj; vrijedi i cijeli link */
+const typed=()=>{const v=$('fid')?.value||'',m=v.match(/entry\/(\d{1,9})/)||v.match(/^\s*(\d{1,9})/);return m?m[1]:''};
+let room=null;
+const START={b:'#2c073a',f:WH,H:130,l:'A football dressing room with shirts, boots and trophies. Your shirt is waiting for your ID.',d(){room??=dressing({ctx:()=>c,kit,shade:IM.shade,fnt,ink,still,fx:()=>FX,value:typed,half:z=>cv.width/z/2,gold:golden(),ball:(g,x,y,r)=>g.drawImage(balls[2],x-r,y-r,2*r,2*r),fit:(s,x,y,z,w,f,g)=>fit(s,x,y,z,w,f,'center',g)});room.draw()}};
+/* zlatna lopta za pehar */
+const golden=()=>{const e=mk(170,170),g=e.getContext('2d');g.drawImage(balls[1],0,0,170,170);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(150,95,10,.42)';g.fillRect(0,0,170,170);g.globalCompositeOperation='color';g.fillStyle='#f0b030';g.fillRect(0,0,170,170);g.globalCompositeOperation='destination-in';g.drawImage(balls[1],0,0,170,170);return e};
 /* dok se čeka: lopta odskače pod reflektorima */
 const WAIT={b:'#2c073a',f:WH,H:104,l:'A football bouncing under the floodlights while your season loads',d(t){beam(28,-16,-.10+Math.sin(t*.7)*.05,135,24,.34);beam(72,-16,.10-Math.sin(t*.7)*.05,135,24,.34);const u=still?.35:(t*.85)%1,h=4*u*(1-u),y=82-h*52,sq=1-.14*Math.max(0,1-h*9);bp??=mk(110,110);football(bp,.4,t*2.4);soft(50,97,22-h*9,3.200-h*1.200,.7-h*.35);c.save();c.translate(50,y+14);c.scale(1/sq,sq);c.drawImage(bp,-14,-28,28,28);c.restore()}};
 const chrome=on=>{$('bars').hidden=$('nav').hidden=!on;$('pg').textContent=''};
 const start=(err,val='')=>{keep();mode='start';D=null;k=0;S=[START];sw=1;chrome(false);document.title='FPL Wrapped 26/27';
  const inp=el('input');Object.assign(inp,{id:'fid',name:'id',type:'text',inputMode:'numeric',autocomplete:'off',placeholder:'Your FPL ID',value:val,enterKeyHint:'go'});inp.setAttribute('aria-label','Your FPL ID or a link to your team');inp.setAttribute('aria-describedby','hlp err');
  const er=el('span','er');er.id='err';er.setAttribute('role','alert');const hl=el('span','sm','Open Points on the FPL site. Your ID is the number in the address: /entry/',el('b','','123456'),'/event/1');hl.id='hlp';
- const f=el('form','',inp,el('button','','Kick off'));f.noValidate=true;f.onsubmit=e=>{e.preventDefault();const id=parseId(inp.value);if(typeof id=='string'){er.textContent=ERRORS[id];inp.setAttribute('aria-invalid','true');inp.focus();return}history.pushState(null,'','/wrapped/?id='+id);open(id)};
- const sec=el('section','s st0',el('h2'),el('div','art'),el('p','u','Your season so far, reviewed by VAR.'),f,er,hl,el('small','','Unofficial. Not affiliated with the Premier League.'));
- $('view').replaceChildren(sec);lines(sec.querySelector('h2'),['FPL Wrapped','26/27']);if(err){er.textContent=ERRORS[err];inp.setAttribute('aria-invalid','true')}go(START)};
+ const f=el('form','',inp,el('button','','Kick off'));f.noValidate=true;f.onsubmit=e=>{e.preventDefault();const id=parseId(inp.value);if(typeof id=='string'){er.textContent=ERRORS[id];inp.setAttribute('aria-invalid','true');inp.focus();return}history.pushState(null,'','/wrapped/?id='+id);inp.blur();if(still)return open(id);room.off();f.querySelector('button').disabled=true;const me=++run;setTimeout(()=>{if(me==run)open(id)},430)};if(still)inp.oninput=()=>draw(99);
+ const sec=el('section','s st0',el('h2'),el('div','art'),el('p','u','The dressing room is open. Type your FPL ID and take your seat.'),f,er,hl,el('small','','Unofficial. Not affiliated with the Premier League.'));
+ $('view').replaceChildren(sec);lines(sec.querySelector('h2'),['Your shirt','is waiting']);room?.reset();if(err){er.textContent=ERRORS[err];inp.setAttribute('aria-invalid','true')}go(START)};
 let run=0,tick=0;
 const waiting=()=>{keep();mode='wait';k=0;S=[WAIT];sw=1;chrome(false);const p=el('p','ld',LOADING[0]);$('view').replaceChildren(el('section','s st0',el('div','art'),p));go(WAIT);clearInterval(tick);let i=0;tick=setInterval(()=>{p.textContent=LOADING[++i%LOADING.length]},1100)};
 const down=id=>{clearInterval(tick);const p=$('view').querySelector('p'),b=el('button','','Try again');p.textContent=ERRORS.down;b.onclick=()=>open(id);p.after(b);b.focus({preventScroll:true})};
