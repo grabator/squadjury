@@ -30,6 +30,8 @@ function facts(D) {
     n: D.weeks, caps: D.captains.length, topC: D.captains[0], hit: D.perfect.length, only: new Set(D.perfect.map((p) => p.id)).size === 1 };
 }
 
+const span = (D) => (D.first === D.last ? `Gameweek ${D.last}` : `Gameweeks ${D.first} to ${D.last}`);
+
 export const LINES = {
   intro: [
     ['mnogo kapitena i puna klupa', (D, f) => f.caps > 4 && D.bench >= 60, (D, f) => `${bold(D.team + (/[.!?]$/.test(D.team) ? '' : '.'))} ${many(f.n, 'gameweek')}, ${manyW(f.caps, 'captain')} and one very busy bench. VAR has reviewed everything.`],
@@ -361,10 +363,10 @@ export const LINES = {
     ['uvijek', () => true, () => `You still have the screenshot. We know you do.`]
   ],
   card: [
-    ['uvijek', () => true, (D) => `After gameweek ${D.last}. Post it before the next one ruins it.`],
-    ['uvijek', () => true, (D) => `After gameweek ${D.last}. Send it to the group chat before they send theirs.`],
-    ['uvijek', () => true, (D) => `After gameweek ${D.last}. Screenshots do not take transfers.`],
-    ['uvijek', () => true, (D) => `After gameweek ${D.last}. No refunds on the arrows.`]
+    ['uvijek', () => true, (D) => `${span(D)}. Post it before the next one ruins it.`],
+    ['uvijek', () => true, (D) => `${span(D)}. Send it to the group chat before they send theirs.`],
+    ['uvijek', () => true, (D) => `${span(D)}. Screenshots do not take transfers.`],
+    ['uvijek', () => true, (D) => `${span(D)}. No refunds on the arrows.`]
   ]
 };
 
