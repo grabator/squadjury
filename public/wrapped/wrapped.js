@@ -14,6 +14,7 @@ import { receipt } from './receipt.js';
 import { deals } from './deals.js';
 import { offside } from './offside.js';
 import { sticker } from './sticker.js';
+import { chips } from './chips.js';
 
 /* samo boje dresova, bez grbova: tijelo, rukavi, rub, pruge (svih 20 klubova, XX je rezerva za nepoznat klub) */
 const K={ME:['#00d882','#00d882','#2c073a'],MUN:['#d3141f','#d3141f','#fff'],ARS:['#dd1a26','#f4f4f4','#dd1a26'],SUN:['#e01c26','#e01c26','#151515','#f4f4f4'],BHA:['#1b5fd0','#1b5fd0','#fff','#f4f4f4'],MCI:['#7fc3ee','#7fc3ee','#fff'],BRE:['#dc1c26','#dc1c26','#151515','#f4f4f4'],CHE:['#1a3cc0','#1a3cc0','#fff'],TOT:['#f4f4f6','#1b2450','#1b2450'],EVE:['#1c4cc4','#1c4cc4','#fff'],CRY:['#1a4db8','#c91d2c','#c91d2c','#c91d2c'],BOU:['#cc1a26','#1a1a1a','#1a1a1a','#1a1a1a'],NEW:['#1b1b1d','#1b1b1d','#f4f4f4','#f4f4f4'],AVL:['#7a1239','#95bfe5','#95bfe5'],COV:['#79c0ea','#79c0ea','#12224f'],HUL:['#f29a1f','#f29a1f','#151515','#151515'],IPS:['#2256b8','#f4f4f4','#f4f4f4'],LEE:['#f6f6f4','#f6f6f4','#1d3f94'],NFO:['#d3202b','#d3202b','#f6f2ee'],XX:['#6b6478','#6b6478','#f4f4f4'],
@@ -84,10 +85,6 @@ const sign=n=>(n>0?'+':n<0?'-':'')+many(Math.abs(n),'point');
 const short=n=>n.length>10&&n.includes('-')?n[0]+'.-'+n.slice(n.indexOf('-')+1):n;
 const lineLabel=L=>`Your gameweek ${L.gw} line-up, ${many(L.points,'point')}: `+L.xi.map(p=>p.n+' '+p.pts).join(', ');
 const rankLabel=D=>{if(D.ranks.length<2)return'';const b=D.ranks.reduce((a,x)=>x.rank<a.rank?x:a),w=D.ranks.reduce((a,x)=>x.rank>a.rank?x:a);return`Overall rank: best ${ord(b.rank)} after gameweek ${b.gw}, worst ${ord(w.rank)} after gameweek ${w.gw}, ${ord(D.rank)} after gameweek ${D.last}. ${many(D.green,'green arrow')}, ${many(D.red,'red arrow')}, ${many(D.streak,'green arrow')} in a row`};
-/* čipovi: iskorišteni sa pečatom, a oni koji još čekaju su blijedi */
-const CH={bboost:['BB','Bench Boost','#7b4fd0','#c9aef7'],'3xc':['3x','Triple Captain','#b8860b','#ffe48a'],freehit:['FH','Free Hit','#a3122a','#ff7487'],wildcard:['WC','Wildcard','#134a9c','#7cc4ff']};
-const chipCards=(D,left)=>{const half=g=>D.last<20||g>=20,used=D.chips.map(x=>[...(CH[x.chip]||['?','Chip','#4a4256','#a59cb3']),x.gw]),rest=left?Object.entries(CH).filter(([k2])=>!D.chips.some(x=>x.chip==k2&&half(x.gw))).map(([,v])=>[v[0],v[1],'#2a1a38','#6f5a86',0]):[];return[...used,...rest].slice(0,8).map(([a,n,d1,d2,g])=>[a,n,g,d1,d2])};
-const chipScene=(D,left)=>{const cards=chipCards(D,left),n=cards.length,z=n>4?.66:1,rows=Math.ceil(n/3),X=i=>{if(n<5)return 25.5+i%2*49;const m=(i/3|0)==rows-1?n-3*(rows-1):3;return 50+(i%3-(m-1)/2)*33},Y=i=>n>4?52+((i/3|0)-(rows-1)/2)*36:26+(i/2|0)*53,dl=n>4?.16:.28;return t=>{cards.forEach(([a,n,g,d1,d2],i)=>{const s=seg(t,.3+i*dl,.9);if(!s)return;const e=out(s),x=X(i),y=Y(i),fl=Math.cos((1-e)*Math.PI*1.500);at(mix(50,x,e),mix(140,y,e),()=>{c.scale(Math.abs(fl)*z||.01,z);if(!g)c.globalAlpha*=.62;c.save();c.shadowColor='#0008';c.shadowBlur=22;c.shadowOffsetY=10;c.fillStyle=lg(-22,-24,22,24,d2,d1,'#12021a');rr(-23,-24.500,46,49,4);c.fill();c.restore();c.save();rr(-23,-24.500,46,49,4);c.clip();const ga=c.globalAlpha;c.globalAlpha*=.14;c.strokeStyle='#fff';c.lineWidth=.5;for(let j=-12;j<13;j++){c.beginPath();c.moveTo(j*4-24,-26);c.lineTo(j*4+24,26);c.stroke()}c.globalAlpha=ga;const sh=((t*.35+i*.2)%1.600)*110-65;c.fillStyle=lg(sh-14,0,sh+14,0,'#fff0','#ffffff66','#fff0');c.fillRect(-24,-25,48,50);c.restore();c.lineWidth=.6;c.strokeStyle='#ffffff90';rr(-21.500,-23,43,46,3);c.stroke();tx(a,-.5,9,23,WH);tx(n,0,18.500,6.800,WH)},1,(1-e)*.6+[-.03,.02,.02,-.03][i%4]);const q=seg(t,1.900+i*dl*1.25,.22);if(q&&g)at(x+4*z,y-16.500*z,()=>{c.fillStyle='#fff';rr(-14.500,-5,29,10,1.500);c.fill();c.strokeStyle=RE;c.lineWidth=.9;rr(-13.500,-4,27,8,1);c.stroke();tx('USED GW'+g,0,2.200,6.300,'#d8203a')},mix(3,1,q)*z,-.13,q)})}};
 const TYPES=['The Sheep','The Tinkerer','The Hoarder','The Ghost','The Accountant','The Gambler'];
 const cardLabel=D=>`Your summary card: ${D.team}, ${D.type}, ${many(D.total,'point')}`+(D.top?`, top ${D.top}% overall`:'')+`, best gameweek ${D.best.points}, ${D.bench} left on the bench, ${many(D.captains.length,'captain')}, ${D.star.n} ${D.star.pts} points`;
 /* ekrani: b je pozadina, f boja teksta, w bijelo dugme, H visina crteža u prostoru širokom 100 */
@@ -103,7 +100,7 @@ unused(D,T.bench),
 T.moves&&twoDeals(D,T.moves),
 varLines(D,T.var),
 album(D,T.star),
-{b:'#00d882',f:PU,...T.chips,H:104,l:chipCards(D,T.chips.left).map(x=>x[2]?`${x[1]} in gameweek ${x[2]}`:`${x[1]} not used`).join(', '),d:chipScene(D,T.chips.left)},
+tokens(D,T.chips),
 {b:'#2c073a',f:WH,...T.type,at:6,H:106,l:`A draw from a glass bowl reveals: ${D.type}`,d(t){
  const up=io(seg(t,3.500,.85)),go=io(seg(t,4.350,.6)),op=seg(t,5.300,.45),bo=1-seg(t,4.350,.5),ch=()=>sim.b[4];beam(50,-24,0,150,34,.34+.14*seg(t,3.500,.8));
  if(t<3.500||sim.t<0||t<sim.t-.05){simTo(Math.min(t,3.500));}if(t>=3.500){if(ch().on){if(sim.t<3.490)simTo(3.500);ch().on=0;const P0=proj(ch());sim.p=P0}simTo(Math.min(t,9))}
@@ -233,6 +230,7 @@ const unused=receipt({c,cl,seg,io,rr,tx,short,PU});
 const twoDeals=deals({c,seg,out,rr,tx,fit,kit,shirt,short,WH,PU});
 const varLines=offside({c,cl,seg,out,mix,rr,tx,fnt,sign,WH,GR,PU,LI});
 const album=sticker({c,cl,seg,out,io,mix,lg,rr,tx,fit,soft,shirt,kit,ink,IM,UP,many,fallc,WH,GR,PU});
+const tokens=chips({c,cl,seg,out,mix,tx,fit,soft,WH,TAU});
 const lineUp=pitch({c,cl,seg,out,io,rg,tx,fit,soft,kit,shirt,short,TAU,WH,label:lineLabel});
 const ready=(async()=>{[IM.shade,IM.stad,IM.pitch]=await Promise.all(['shade','stadium','pitch'].map(n=>load(`/wrapped/assets/${n}.webp`)));await Promise.all(['italic 800 20px BC','500 16px Ba','700 16px Ba'].map(f=>document.fonts.load(f)));for(let i=0;i<8;i++)balls.push(football(mk(170,170),i*.9+.3,i*1.700));for(let i=0;i<24;i++)roll.push(football(mk(104,104),i/24*TAU,.5,1))})();
 await ready;boot();prev=null;
