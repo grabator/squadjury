@@ -13,6 +13,7 @@ import { target } from './target.js';
 import { receipt } from './receipt.js';
 import { deals } from './deals.js';
 import { offside } from './offside.js';
+import { sticker } from './sticker.js';
 
 /* samo boje dresova, bez grbova: tijelo, rukavi, rub, pruge (svih 20 klubova, XX je rezerva za nepoznat klub) */
 const K={ME:['#00d882','#00d882','#2c073a'],MUN:['#d3141f','#d3141f','#fff'],ARS:['#dd1a26','#f4f4f4','#dd1a26'],SUN:['#e01c26','#e01c26','#151515','#f4f4f4'],BHA:['#1b5fd0','#1b5fd0','#fff','#f4f4f4'],MCI:['#7fc3ee','#7fc3ee','#fff'],BRE:['#dc1c26','#dc1c26','#151515','#f4f4f4'],CHE:['#1a3cc0','#1a3cc0','#fff'],TOT:['#f4f4f6','#1b2450','#1b2450'],EVE:['#1c4cc4','#1c4cc4','#fff'],CRY:['#1a4db8','#c91d2c','#c91d2c','#c91d2c'],BOU:['#cc1a26','#1a1a1a','#1a1a1a','#1a1a1a'],NEW:['#1b1b1d','#1b1b1d','#f4f4f4','#f4f4f4'],AVL:['#7a1239','#95bfe5','#95bfe5'],COV:['#79c0ea','#79c0ea','#12224f'],HUL:['#f29a1f','#f29a1f','#151515','#151515'],IPS:['#2256b8','#f4f4f4','#f4f4f4'],LEE:['#f6f6f4','#f6f6f4','#1d3f94'],NFO:['#d3202b','#d3202b','#f6f2ee'],XX:['#6b6478','#6b6478','#f4f4f4'],
@@ -76,7 +77,6 @@ const PC=[GR,LI,RE,WH,'#ffd34d','#ff9ad0'];
 const piece=(x,y,a,f,i,z)=>{c.save();c.translate(x,y);c.rotate(a);c.scale(1,Math.cos(f));c.fillStyle=PC[i%6];if(i%5==0){c.beginPath();c.arc(0,0,1.150*z,0,TAU);c.fill()}else if(i%7==0){c.strokeStyle=PC[i%6];c.lineWidth=.7*z;c.beginPath();for(let j=0;j<7;j++)c.lineTo(j*1.200*z-3.600*z,Math.sin(j*1.600+f)*1.100*z);c.stroke()}else c.fillRect(-1.500*z,-.8*z,3*z,1.600*z);c.restore()};
 const cannon=(t,y0,n=130)=>{if(t<=0||t>5)return;n=n*FX|0;for(let i=0;i<n;i++){const L=i%2?1:-1,h=(i*.6180339)%1,h2=(i*.7548777)%1,v=95+h*125,an=.35+h2*.62,dr=1-Math.exp(-1.900*t),x=50-L*62+L*Math.cos(an*1.350)*v*dr*.62+Math.sin(t*2.500+i)*2,y=y0-Math.sin(an*1.350)*v*dr*.95+19*t*t*(.7+h2*.5);c.globalAlpha=cl((5-t)/1.200)*(t>.7?cl((y0-8-y)/9):1);piece(x,y,i+t*(2+i%4),t*(5+i%5)+i,i,1+.5*h);c.globalAlpha=1}};
 const fallc=(t,H,n=46)=>{if(t<=0)return;n=n*FX|0;for(let i=0;i<n;i++){const h=(i*.6180339)%1,sp=11+h*13,y=((i*37.700+t*sp)%(H+30));if(t*sp<y-0&&t*sp<(H+30))if(t*sp-y+i*.0<-0)continue;const x=(i*61.800%112)-6+Math.sin(t*1.300+i)*4;c.globalAlpha=.9*cl(t);piece(x,y-15,i+t*(1+i%3),t*(3+i%4)+i,i,.75+.5*h);c.globalAlpha=1}};
-const fog=(t,y,o)=>{c.save();c.globalCompositeOperation='screen';for(let i=0;i<9;i++){const x=50+Math.sin(t*.22+i*2.100)*58,Y=y+Math.sin(t*.4+i*1.700)*4,R0=26+i%3*8;c.fillStyle=rg(x,Y,R0,`rgba(150,95,205,${o*.30})`,'rgba(120,60,180,0)');c.save();c.translate(0,Y*.62);c.scale(1,.38);c.beginPath();c.arc(x,Y,R0,0,TAU);c.fill();c.restore()}c.restore()};
 
 const UP=s=>s.toUpperCase().replace(/^MCG/,'McG');
 const sign=n=>(n>0?'+':n<0?'-':'')+many(Math.abs(n),'point');
@@ -84,7 +84,6 @@ const sign=n=>(n>0?'+':n<0?'-':'')+many(Math.abs(n),'point');
 const short=n=>n.length>10&&n.includes('-')?n[0]+'.-'+n.slice(n.indexOf('-')+1):n;
 const lineLabel=L=>`Your gameweek ${L.gw} line-up, ${many(L.points,'point')}: `+L.xi.map(p=>p.n+' '+p.pts).join(', ');
 const rankLabel=D=>{if(D.ranks.length<2)return'';const b=D.ranks.reduce((a,x)=>x.rank<a.rank?x:a),w=D.ranks.reduce((a,x)=>x.rank>a.rank?x:a);return`Overall rank: best ${ord(b.rank)} after gameweek ${b.gw}, worst ${ord(w.rank)} after gameweek ${w.gw}, ${ord(D.rank)} after gameweek ${D.last}. ${many(D.green,'green arrow')}, ${many(D.red,'red arrow')}, ${many(D.streak,'green arrow')} in a row`};
-const clues=D=>[[D.star.starts,D.star.starts==1?'start':'starts'],D.star.caps?[D.star.caps,D.star.caps==1?'armband':'armbands']:[D.star.owned,D.star.owned==1?'week in your squad':'weeks in your squad'],[D.star.top,'points in one week']].map(([a,b])=>[String(a),b]);
 /* čipovi: iskorišteni sa pečatom, a oni koji još čekaju su blijedi */
 const CH={bboost:['BB','Bench Boost','#7b4fd0','#c9aef7'],'3xc':['3x','Triple Captain','#b8860b','#ffe48a'],freehit:['FH','Free Hit','#a3122a','#ff7487'],wildcard:['WC','Wildcard','#134a9c','#7cc4ff']};
 const chipCards=(D,left)=>{const half=g=>D.last<20||g>=20,used=D.chips.map(x=>[...(CH[x.chip]||['?','Chip','#4a4256','#a59cb3']),x.gw]),rest=left?Object.entries(CH).filter(([k2])=>!D.chips.some(x=>x.chip==k2&&half(x.gw))).map(([,v])=>[v[0],v[1],'#2a1a38','#6f5a86',0]):[];return[...used,...rest].slice(0,8).map(([a,n,d1,d2,g])=>[a,n,g,d1,d2])};
@@ -103,19 +102,7 @@ bullseye(D,T.perfect),
 unused(D,T.bench),
 T.moves&&twoDeals(D,T.moves),
 varLines(D,T.var),
-{b:'#2c073a',f:WH,...T.star,at:5.300,H:108,l:`Player of the season: ${T.star.h2.join(' ')}, ${many(D.star.pts,'point')} in ${many(D.star.starts,'start')}`,d(t){
- const X=5.100,hit=t-X,re=seg(t,4.050,1),beat=Math.max(0,Math.sin(t*5.200))**10;
- if(t<4.200){clues(D).forEach(([n,l],i)=>{const s0=.5+i*1.200,q=seg(t,s0,.28),o=seg(t,s0+(i==2?1.150:1),.22);if(!q||o==1)return;at(50,52,()=>{c.save();c.shadowColor='#b98cff';c.shadowBlur=40;tx(n,0,8,56,WH);c.restore();fit(l,0,22,10.500,92,GR)},mix(1.900,1,out(q))+(t-s0)*.05,0,Math.min(q,1-o))});beam(50,-24,0,150,30,.16+.18*beat)}
- fog(t,96,.7+.6*seg(t,4,1));
- if(re>0){const n=7;for(let i=0;i<n;i++){const s=(i-3)/3,sp=hit<0?mix(1.250,.10,io(re)):mix(.10,1,out(seg(t,X,.7)));beam(50+s*46*(hit<0?1:mix(1,.55,out(seg(t,X,.7)))),-24,-s*.52*sp+(hit>0?Math.sin(t*.9+i*1.200)*.09:0),158,hit<0?8:15,hit<0?.10+.22*re:.30)}
-  const im=kit(D.star.t,1,UP(D.star.n),null,D.star.caps>0),pop=hit<0?mix(.80,.92,io(re)):hit<.5?mix(1.160,1,out(hit/.5)):1+.008*Math.sin(t*2),w=96*pop,sz=w/480,shk=hit>0&&hit<.45?Math.sin(hit*70)*(1-hit/.45)*1.600:0,y=3+(1-pop)*50;
-  if(hit>0){c.save();c.globalCompositeOperation='screen';c.translate(50,54);const gl=.55+.12*Math.sin(t*2.200);c.fillStyle=rg(0,0,74,`rgba(255,196,90,${gl*.62})`,[.45,`rgba(255,80,90,${gl*.32})`],'rgba(255,60,90,0)');c.fillRect(-80,-80,160,160);c.rotate(t*.10);for(let i=0;i<16;i++){c.rotate(TAU/16);c.fillStyle=lg(0,0,0,96,'rgba(255,222,150,.16)','rgba(255,222,150,0)');c.beginPath();c.moveTo(0,0);c.lineTo(-8,96);c.lineTo(8,96);c.fill()}c.restore()}
-  soft(50,104,36,4.500,.7);c.save();c.globalAlpha=hit<0?re:1;shirt(im,50+shk,y,w);if(hit<0){shirt(kit('SIL',1),50,y,w);c.globalCompositeOperation='screen';c.globalAlpha=re*.35;c.strokeStyle='#d9b8ff';c.translate(50-240*sz,y);c.scale(sz,sz);c.lineWidth=5;c.stroke(SL);c.stroke(SR)}c.restore();
-  if(hit>0){const n=Math.round(D.star.pts*out(seg(t,X+.35,1.700)));c.save();c.translate(50+shk-240*sz,y);c.scale(sz,sz);tx(n,238,372,190,ink(D.star.t));c.save();c.globalAlpha=.5;c.beginPath();c.rect(120,215,240,175);c.clip();c.drawImage(IM.shade,0,0);c.restore();const p=((t-X)*.42%1.700)*900-300;c.save();const all=new Path2D(BODY);all.addPath(SL);all.addPath(SR);c.clip(all);c.globalCompositeOperation='screen';c.fillStyle=lg(p-90,0,p+90,80,'rgba(255,255,255,0)','rgba(255,240,220,.38)','rgba(255,255,255,0)');c.fillRect(0,0,480,500);c.restore();c.restore();
-   for(const d of[0,.16]){const q=seg(t,X+d,.9);if(q>0&&q<1){c.strokeStyle=`rgba(255,235,200,${.8*(1-q)})`;c.lineWidth=2.600*(1-q)+.2;c.beginPath();c.ellipse(50,56,95*out(q),70*out(q),0,0,TAU);c.stroke()}}
-   for(let i=0;i<34;i++){const u=((t*.24+i*.0618*4.700)%1),x=8+(i*47%84)+Math.sin(t*1.500+i)*3,Y=104-u*104;c.fillStyle=`rgba(255,214,120,${.85*Math.sin(u*Math.PI)*(.5+.5*Math.sin(t*7+i))})`;c.beginPath();c.arc(x,Y,.35+.35*(i%3)/2,0,TAU);c.fill()}
-   cannon(hit-.05,112,170);cannon(hit-1.500,112,90);fallc(hit-2.600,124);const f=1-seg(t,X,.45);if(f>0){c.fillStyle=`rgba(255,250,240,${.82*f})`;c.fillRect(-60,-120,220,340)}}}
- const v=hit<0?.5*seg(t,.1,.5):0;if(v){c.save();c.globalCompositeOperation='multiply';c.fillStyle=rg(50,52,110,'rgba(255,255,255,1)',`rgba(${255-200*v|0},${255-215*v|0},${255-190*v|0},1)`);c.fillRect(-60,-120,220,340);c.restore()}}},
+album(D,T.star),
 {b:'#00d882',f:PU,...T.chips,H:104,l:chipCards(D,T.chips.left).map(x=>x[2]?`${x[1]} in gameweek ${x[2]}`:`${x[1]} not used`).join(', '),d:chipScene(D,T.chips.left)},
 {b:'#2c073a',f:WH,...T.type,at:6,H:106,l:`A draw from a glass bowl reveals: ${D.type}`,d(t){
  const up=io(seg(t,3.500,.85)),go=io(seg(t,4.350,.6)),op=seg(t,5.300,.45),bo=1-seg(t,4.350,.5),ch=()=>sim.b[4];beam(50,-24,0,150,34,.34+.14*seg(t,3.500,.8));
@@ -245,6 +232,7 @@ const bullseye=target({c,cl,seg,out,mix,tx,soft,short,TAU,WH,GR,PU});
 const unused=receipt({c,cl,seg,io,rr,tx,short,PU});
 const twoDeals=deals({c,seg,out,rr,tx,fit,kit,shirt,short,WH,PU});
 const varLines=offside({c,cl,seg,out,mix,rr,tx,fnt,sign,WH,GR,PU,LI});
+const album=sticker({c,cl,seg,out,io,mix,lg,rr,tx,fit,soft,shirt,kit,ink,IM,UP,many,fallc,WH,GR,PU});
 const lineUp=pitch({c,cl,seg,out,io,rg,tx,fit,soft,kit,shirt,short,TAU,WH,label:lineLabel});
 const ready=(async()=>{[IM.shade,IM.stad,IM.pitch]=await Promise.all(['shade','stadium','pitch'].map(n=>load(`/wrapped/assets/${n}.webp`)));await Promise.all(['italic 800 20px BC','500 16px Ba','700 16px Ba'].map(f=>document.fonts.load(f)));for(let i=0;i<8;i++)balls.push(football(mk(170,170),i*.9+.3,i*1.700));for(let i=0;i<24;i++)roll.push(football(mk(104,104),i/24*TAU,.5,1))})();
 await ready;boot();prev=null;
