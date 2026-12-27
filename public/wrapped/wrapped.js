@@ -3,6 +3,7 @@ import { compute, playedGws } from './stats.js';
 import { write, xText, many, ord, LOADING, ERRORS } from './copy.js';
 import { drawCard, teamLines } from './card.js';
 import { dressing } from './dressing.js';
+import { tunnel } from './tunnel.js';
 
 /* samo boje dresova, bez grbova: tijelo, rukavi, rub, pruge (svih 20 klubova, XX je rezerva za nepoznat klub) */
 const K={ME:['#00d882','#00d882','#2c073a'],MUN:['#d3141f','#d3141f','#fff'],ARS:['#dd1a26','#f4f4f4','#dd1a26'],SUN:['#e01c26','#e01c26','#151515','#f4f4f4'],BHA:['#1b5fd0','#1b5fd0','#fff','#f4f4f4'],MCI:['#7fc3ee','#7fc3ee','#fff'],BRE:['#dc1c26','#dc1c26','#151515','#f4f4f4'],CHE:['#1a3cc0','#1a3cc0','#fff'],TOT:['#f4f4f6','#1b2450','#1b2450'],EVE:['#1c4cc4','#1c4cc4','#fff'],CRY:['#1a4db8','#c91d2c','#c91d2c','#c91d2c'],BOU:['#cc1a26','#1a1a1a','#1a1a1a','#1a1a1a'],NEW:['#1b1b1d','#1b1b1d','#f4f4f4','#f4f4f4'],AVL:['#7a1239','#95bfe5','#95bfe5'],COV:['#79c0ea','#79c0ea','#12224f'],HUL:['#f29a1f','#f29a1f','#151515','#151515'],IPS:['#2256b8','#f4f4f4','#f4f4f4'],LEE:['#f6f6f4','#f6f6f4','#1d3f94'],NFO:['#d3202b','#d3202b','#f6f2ee'],XX:['#6b6478','#6b6478','#f4f4f4'],
@@ -122,7 +123,7 @@ const TYPES=['The Sheep','The Tinkerer','The Hoarder','The Ghost','The Accountan
 const cardLabel=D=>`Your summary card: ${D.team}, ${D.type}, ${many(D.total,'point')}`+(D.top?`, top ${D.top}% overall`:'')+`, best gameweek ${D.best.points}, ${D.bench} left on the bench, ${many(D.captains.length,'captain')}, ${D.star.n} ${D.star.pts} points`;
 /* ekrani: b je pozadina, f boja teksta, w bijelo dugme, H visina crteža u prostoru širokom 100 */
 const story=(D,T)=>[
-{b:'#2c073a',f:WH,...T.intro,n:'Kick off',H:104,l:`${D.name}, your shirt under the floodlights`,d(t){const on=i=>{const s=t-.5-i*.35;return s<0?0:s<.09?1:s<.17?.2:s<.26?.9:1};[[4,-12,-.30],[96,-12,.30],[28,-16,-.10],[72,-16,.10]].forEach(([x,y,a],i)=>beam(x,y,a+Math.sin(t*.5+i)*.04,135,24,.36*on(i)));const l=cl((on(0)+on(1)+on(2)+on(3))/4),sw=Math.cos(Math.sin(t*.8)*.33);soft(50,103,34,4.500,.6);const w=95+(1-out(seg(t,.2,1.600)))*12;const im=kit('ME',1,UP(D.name),'26');shirt(im,50,1,w,sw);if(l<1){const e=kit('SIL',1);c.save();c.globalAlpha=1-l;shirt(e,50,1,w,sw);c.restore()}}},
+{b:'#2c073a',f:WH,...T.intro,n:'Kick off',H:112,l:`${D.name} walks down a red carpet past trophies and pictures, and out into a full stadium`,d:hall.scene(D)},
 {b:'#00d882',f:PU,...T.avg,H:86,l:`You ${D.total}, average ${D.average}, after gameweek ${D.last}`,d(t){const y=(1-back(seg(t,.2,.9)))*-70;at(0,y,()=>{for(const x of[20,76]){c.fillStyle=lg(x,0,x+4,0,'#5a5262','#d9d2e2','#2a2430');c.fillRect(x,58,4,24);c.fillStyle=lg(0,81,0,83.500,'#d9d2e2','#4a4256');rr(x-4,81,12,2.500,.8);c.fill();soft(x+2,84,11,1.600,.45)}box(-1,2,102,60,3);c.fillStyle='#07050a';rr(3,6,94,52,1.500);c.fill();const o=seg(t,1,.3),q=1-(1-seg(t,1.300,2.400))**3;fit(UP(D.name),27,17,8.500,41,WH);tx('AVERAGE',73,17,8.500,LI);led(o?Math.round(D.total*q)+'':'',5,20,43,25,22,'#1dffa2',o);led(o?Math.round(D.average*q)+'':'',52,20,43,25,22,'#d9c6ff',o);const w=seg(t,3.700,.4);led(w?'AFTER GW'+D.last:'',26,48.500,48,7.400,14,'#ff5a6e',w)})}},
 T.rank&&{b:'#2c073a',f:WH,...T.rank,H:121,l:rankLabel(D),d:rankScene(D)},
 {b:'#00d882',f:PU,...T.best,H:112,l:lineLabel(D.best),d(t){team(rowsOf(D.best),t)}},
@@ -268,7 +269,7 @@ const open=async id=>{const me=++run;waiting();const least=nap(still?0:1500);
   const d=compute(season,{entry,history,transfers,picks});if(!d)throw fail('none');
   const names=[d.name,d.team,...d.captains.map(x=>x.n),...d.best.xi.map(x=>x.n),...d.worst.xi.map(x=>x.n),...d.benchTop.map(x=>x.n),d.star.w,d.star.f].join('');
   await Promise.all([least,ready,...['italic 800 20px BC','500 16px Ba','700 16px Ba'].map(f=>document.fonts.load(f,names+names.toUpperCase()))]);
-  if(me!=run)return;clearInterval(tick);D=d;T=write(D);S=story(D,T);mode='story';blob=null;chrome(true);$('bars').replaceChildren(...S.map(()=>el('i')));document.title=`${D.team}: FPL Wrapped 26/27`;show(0)
+  if(me!=run)return;clearInterval(tick);D=d;T=write(D);hall.prepare();S=story(D,T);mode='story';blob=null;chrome(true);$('bars').replaceChildren(...S.map(()=>el('i')));document.title=`${D.team}: FPL Wrapped 26/27`;show(0)
  }catch(e){if(me!=run)return;clearInterval(tick);if(e.why=='missing'||e.why=='none'){history.replaceState(null,'','/wrapped/');start(e.why,String(id))}else{if(!e.why)console.error(e);down(id)}}};
 
 /* ---------- dijeljenje ---------- */
@@ -284,6 +285,8 @@ addEventListener('keydown',e=>{if(mode!='story'||e.altKey||e.ctrlKey||e.metaKey)
 let x0=null;$('st').addEventListener('pointerdown',e=>x0=e.clientX);addEventListener('pointercancel',()=>x0=null);addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(mode!='story')return;if(d<-50&&k<S.length-1)next();if(d>50)back1()});
 const boot=()=>{const q=new URLSearchParams(location.search).get('id');run++;clearInterval(tick);if(q===null)return start();const id=parseId(q);typeof id=='string'?start(id=='empty'?null:id):open(id)};
 addEventListener('popstate',boot);
+/* tunel dobija iste pomoćnike za crtanje */
+const hall=tunnel({cv,c,mk,cl,seg,out,lg,rg,tx,fit,soft,beam,box,cannon,fallc,kit,shirt,IM,UP,TAU,GR,golden,balls,fx:()=>FX});
 const ready=(async()=>{[IM.shade,IM.stad,IM.pitch]=await Promise.all(['shade','stadium','pitch'].map(n=>load(`/wrapped/assets/${n}.webp`)));await Promise.all(['italic 800 20px BC','500 16px Ba','700 16px Ba'].map(f=>document.fonts.load(f)));for(let i=0;i<8;i++)balls.push(football(mk(170,170),i*.9+.3,i*1.700));for(let i=0;i<24;i++)roll.push(football(mk(104,104),i/24*TAU,.5,1))})();
 await ready;boot();prev=null;
 /* za provjeru: ekran i u sekundi t */

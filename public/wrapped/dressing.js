@@ -211,3 +211,5 @@ export function dressing(E) {
   digits('', -9);
   return { draw() { const now = performance.now() / 1000; type(E.value(), now); step(now); draw(E.ctx(), now); }, off() { S.off = performance.now() / 1000; }, reset() { S.off = 0; S.last = 0; if (!E.value()) { S.own = null; S.lit = 0; S.ease = null; } }, state: S };
 }
+
+export { boot, cup, plinth, put, lin, rad, GOLD, SILVER }; // koristi ih i tunel

@@ -145,6 +145,7 @@ export function compute(season, { entry, history, transfers = [], picks }) {
   return {
     id: entry.id, team: entry.name, name: entry.player_first_name || entry.name,
     gws, first: gws[0], last, weeks: gws.length, total, average, diff: total - average,
+    weekly: gws.map((g) => ({ gw: g, points: net(g), dir: arrows.find((x) => x.gw === g)?.dir ?? 0 })),
     ranks, arrows, green, red, streak, rank, top: rank ? topPercent(rank, season.total) : null,
     best: line(bestGw), worst: line(worstGw), captains, perfect, bench, benchTop, benchTwice,
     moves: { all: moves.length, paid: paid.length, hits, best: bestMove, worst: worstMove },

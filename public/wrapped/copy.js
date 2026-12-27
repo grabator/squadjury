@@ -322,7 +322,7 @@ export function write(D) {
   const none = D.moves.all === 0;
   const single = !(D.moves.best && D.moves.worst) && D.moves.paid < D.moves.all;
   return {
-    intro: { h: [`${D.name}, your`, 'season is ready'], p: p('intro') },
+    intro: { h: ['Out you go,', D.name], p: p('intro') },
     avg: D.diff > 0 ? { h: ['You beat', 'the average'], p: p('avgUp') } : D.diff < 0 ? { h: ['The average', 'beat you'], p: p('avgDown') } : { h: ['You are', 'the average'], p: p('avgSame') },
     rank: D.ranks.length > 1 ? { h: rankTitle(D, f), p: p('rank') } : null,
     best: { h: ['Best week:', pts(D.best.points)], p: p('best'), sm: D.best.chip === 'bboost' ? 'Bench Boost points are in the total, the bench is not in the picture.' : D.best.hit ? `After a ${D.best.hit}-point hit.` : '' },
