@@ -11,6 +11,7 @@ import { spot } from './spot.js';
 import { band } from './band.js';
 import { target } from './target.js';
 import { receipt } from './receipt.js';
+import { deals } from './deals.js';
 
 /* samo boje dresova, bez grbova: tijelo, rukavi, rub, pruge (svih 20 klubova, XX je rezerva za nepoznat klub) */
 const K={ME:['#00d882','#00d882','#2c073a'],MUN:['#d3141f','#d3141f','#fff'],ARS:['#dd1a26','#f4f4f4','#dd1a26'],SUN:['#e01c26','#e01c26','#151515','#f4f4f4'],BHA:['#1b5fd0','#1b5fd0','#fff','#f4f4f4'],MCI:['#7fc3ee','#7fc3ee','#fff'],BRE:['#dc1c26','#dc1c26','#151515','#f4f4f4'],CHE:['#1a3cc0','#1a3cc0','#fff'],TOT:['#f4f4f6','#1b2450','#1b2450'],EVE:['#1c4cc4','#1c4cc4','#fff'],CRY:['#1a4db8','#c91d2c','#c91d2c','#c91d2c'],BOU:['#cc1a26','#1a1a1a','#1a1a1a','#1a1a1a'],NEW:['#1b1b1d','#1b1b1d','#f4f4f4','#f4f4f4'],AVL:['#7a1239','#95bfe5','#95bfe5'],COV:['#79c0ea','#79c0ea','#12224f'],HUL:['#f29a1f','#f29a1f','#151515','#151515'],IPS:['#2256b8','#f4f4f4','#f4f4f4'],LEE:['#f6f6f4','#f6f6f4','#1d3f94'],NFO:['#d3202b','#d3202b','#f6f2ee'],XX:['#6b6478','#6b6478','#f4f4f4'],
@@ -20,7 +21,6 @@ const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:
 const cv=$('cv');let c=cv.getContext('2d');const mk=(w,h)=>{const e=document.createElement('canvas');e.width=Math.max(1,w|0);e.height=Math.max(1,h|0);return e};
 const load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=s});
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,seg=(t,a,d)=>cl((t-a)/d),out=x=>1-(1-x)**4,io=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,back=x=>1+2.4*(x-1)**3+1.4*(x-1)**2,mix=(a,b,x)=>a+(b-a)*x;
-const bounce=x=>x<.62?(x/.62)**2:x<.86?1-.09*(1-((x-.74)/.12)**2):1-.018*Math.max(0,1-((x-.93)/.07)**2);
 let FX=1,Q=2;/* FX: količina konfeta i kiše, Q: najveća rezolucija platna */
 let IM={},k=0,t0=0,VW=0,VH=0,R={x:0,y:0,w:1,h:1},prev=null,bgc={};
 const LAT=/^[\u0020-\u024f\u1e00-\u1eff\u2010-\u2044\u20ac]*$/;
@@ -69,7 +69,6 @@ const lc=mk(8,8),ledc=new Map,led=(s,x,y,w,h,rows,col,al=1)=>{if(s.length>3&&/^-
 const box=(x,y,w,h,r)=>{c.save();c.shadowColor='#0009';c.shadowBlur=26;c.shadowOffsetY=12;c.fillStyle=lg(0,y,0,y+h,'#3a3541','#17131c',[1,'#0c0910']);rr(x,y,w,h,r);c.fill();c.restore();c.lineWidth=.5;c.strokeStyle=lg(0,y,0,y+h,'#ffffff70','#ffffff10');rr(x+.25,y+.25,w-.5,h-.5,r);c.stroke()};
 const conf=(t,x,y,n=90)=>{if(t<=0||t>4.500)return;n=n*FX|0;for(let i=0;i<n;i++){const a=i*2.399,v=38+(i*37%60),T=t,X=x+Math.cos(a)*v*(1-Math.exp(-2.200*T))*.9,Y=y+Math.sin(a)*v*(1-Math.exp(-2.200*T))*.8-22*(1-Math.exp(-3*T))+11*T*T;c.save();c.globalAlpha=cl((4.500-t)/1.2);c.translate(X,Y);c.rotate(a+T*(2+i%5));c.scale(1,Math.cos(T*(5+i%4)+i));c.fillStyle=[GR,LI,RE,WH,'#ffd34d'][i%5];c.fillRect(-1.100,-.6,2.200,1.200);c.restore()}};
 const beam=(x,y,a,l,w,o)=>{c.save();c.translate(x,y);c.rotate(a);c.globalCompositeOperation='screen';c.fillStyle=lg(0,0,0,l,'rgba(225,210,255,0)',[.10,`rgba(225,210,255,${o})`],'rgba(225,210,255,0)');c.globalAlpha*=.30;for(const k2 of[1.120,.92,.72,.50]){c.beginPath();c.moveTo(-2*k2,0);c.lineTo(-w*k2,l);c.lineTo(w*k2,l);c.lineTo(2*k2,0);c.fill()}c.restore()};
-const plate=(n,p,x,y,w,hot)=>{c.save();c.shadowColor='#0008';c.shadowBlur=6;c.shadowOffsetY=2;c.fillStyle='#fff';rr(x-w/2,y,w,w*.55,1);c.fill();c.restore();c.save();rr(x-w/2,y,w,w*.55,1);c.clip();c.fillStyle=lg(0,y+w*.25,0,y+w*.55,hot?'#2bf5a6':'#451058',hot?'#00cf7b':'#2c073a');c.fillRect(x-w/2,y+w*.255,w,w*.3);c.restore();fit(n,x,y+w*.205,Math.min(w*.235,w*1.750/n.length),w*.94,PU);if(p!==null)tx(p,x,y+w*.49,w*.275,hot?PU:WH)};
 let bp=null;
 const arrow=(x,y,r,col,d)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.fillStyle='#12021a';c.beginPath();c.moveTo(x,y-r*.58*d);c.lineTo(x+r*.56,y+r*.12*d);c.lineTo(x+r*.2,y+r*.12*d);c.lineTo(x+r*.2,y+r*.56*d);c.lineTo(x-r*.2,y+r*.56*d);c.lineTo(x-r*.2,y+r*.12*d);c.lineTo(x-r*.56,y+r*.12*d);c.fill()};
 /* two confetti cannons, then a slow fall that keeps going */
@@ -85,7 +84,6 @@ const sign=n=>(n>0?'+':n<0?'-':'')+many(Math.abs(n),'point');
 const short=n=>n.length>10&&n.includes('-')?n[0]+'.-'+n.slice(n.indexOf('-')+1):n;
 const lineLabel=L=>`Your gameweek ${L.gw} line-up, ${many(L.points,'point')}: `+L.xi.map(p=>p.n+' '+p.pts).join(', ');
 const rankLabel=D=>{if(D.ranks.length<2)return'';const b=D.ranks.reduce((a,x)=>x.rank<a.rank?x:a),w=D.ranks.reduce((a,x)=>x.rank>a.rank?x:a);return`Overall rank: best ${ord(b.rank)} after gameweek ${b.gw}, worst ${ord(w.rank)} after gameweek ${w.gw}, ${ord(D.rank)} after gameweek ${D.last}. ${many(D.green,'green arrow')}, ${many(D.red,'red arrow')}, ${many(D.streak,'green arrow')} in a row`};
-const boards=D=>[D.moves.best,D.moves.worst].filter(Boolean).map(m=>['GAMEWEEK '+m.gw,UP(m.out.n),m.out.pts,UP(m.in.n),m.in.pts]);
 const clues=D=>[[D.star.starts,D.star.starts==1?'start':'starts'],D.star.caps?[D.star.caps,D.star.caps==1?'armband':'armbands']:[D.star.owned,D.star.owned==1?'week in your squad':'weeks in your squad'],[D.star.top,'points in one week']].map(([a,b])=>[String(a),b]);
 /* čipovi: iskorišteni sa pečatom, a oni koji još čekaju su blijedi */
 const CH={bboost:['BB','Bench Boost','#7b4fd0','#c9aef7'],'3xc':['3x','Triple Captain','#b8860b','#ffe48a'],freehit:['FH','Free Hit','#a3122a','#ff7487'],wildcard:['WC','Wildcard','#134a9c','#7cc4ff']};
@@ -103,7 +101,7 @@ lastLight(D.worst,T.worst),
 oneBand(D,T.caps),
 bullseye(D,T.perfect),
 unused(D,T.bench),
-T.moves&&{b:'#e8344b',f:WH,...T.moves,w:1,H:106,l:boards(D).map(b=>`${b[0]}: ${b[1]} out ${b[2]}, ${b[3]} in ${b[4]}`).join('. '),d(t){boards(D).forEach(([g,o,a,n,b],i,A)=>{const s=seg(t,.3+i*2.300,.9);if(!s)return;const e=back(s);at(50,54*i+(A.length>1?25:52)+(1-e)*70,()=>{c.fillStyle=lg(-6,0,6,0,'#2a2430','#8d849a','#2a2430');rr(-11,-26,22,8,4);c.fill();c.fillStyle='#e8344b';rr(-7.500,-23.800,15,5,2.500);c.fill();box(-49,-22,98,47,5);tx(g,0,-14,6.200,WH);c.fillStyle='#07050a';rr(-46,-11.500,45,33.500,2);c.fill();rr(1,-11.500,45,33.500,2);c.fill();fit('OUT '+o,-23.500,-4.500,6.600,42,'#ff8593');fit('IN '+n,23.500,-4.500,6.600,42,'#5cf5b8');const T=t-1.100-i*2.300,q=out(cl(T/1.200)),v=T>0;led(v?Math.round(a*q)+'':'',-43,-2,39,21.500,20,'#ff4a5f',cl(T*4));led(v?Math.round(b*q)+'':'',4,-2,39,21.500,20,'#1dffa2',cl(T*4))},1,(1-e)*.16,cl(s*4))})}},
+T.moves&&twoDeals(D,T.moves),
 {b:'#1b0326',f:WH,...T.var,at:5.600,ml:'5.6em',H:104,l:`Without any changes you would have ${D.untouched} points. You have ${D.total}, so the difference is ${sign(D.gain)}.`,d(t){const W=D.moves.all?'transfers':'calls',G=D.gain>0?[`Decision: ${W} stand`,GR,'#00b86e','#008f56','0,230,138',PU]:D.gain<0?[`Decision: ${W} overturned`,RE,'#c22138','#a3122a','255,74,95',WH]:['Decision: no clear error',LI,'#9a7fd0','#7a5cb0','203,181,238',PU],top=Math.max(D.total,D.untouched,1)*1.008;
  const e=back(seg(t,.2,.9));at(0,(1-e)*-80,()=>{c.fillStyle=lg(46,0,54,0,'#2a2430','#a59cb3','#2a2430');c.fillRect(46.500,74,7,24);c.fillStyle=lg(0,96,0,101,'#8d849a','#1c1622');rr(28,96,44,5,2);c.fill();soft(50,102,32,3,.6);box(-1,0,102,76,5);c.fillStyle='#050308';rr(3,4,94,66,2.500);c.fill();
  c.save();rr(3,4,94,66,2.500);c.clip();const on=seg(t,1,.12);if(on){const dec=t>5.300,ck=t<5.300;c.fillStyle=lg(0,4,0,70,'#1d0b33','#0c0418');c.fillRect(3,4,94,66);c.fillStyle=lg(0,4,0,17,dec?G[1]:'#6d2ae0',dec?G[2]:'#4a14a8');c.fillRect(3,4,94,13);tx('VAR',9,14,11,dec?G[5]:WH,'left');const dots='.'.repeat(1+Math.floor(t*3)%3);fit(dec?G[0]:'Checking'+dots,31,13.200,dec?7:7.600,64,dec?G[5]:WH,'left');
@@ -250,6 +248,7 @@ const lastLight=spot({c,cl,seg,out,lg,rg,tx,fit,soft,kit,shirt,short,TAU,WH,fx:(
 const oneBand=band({c,mk,cl,seg,out,lg,tx,fit,fnt,soft,short,UP,TAU,PU});
 const bullseye=target({c,cl,seg,out,mix,tx,soft,short,TAU,WH,GR,PU});
 const unused=receipt({c,cl,seg,io,rr,tx,short,PU});
+const twoDeals=deals({c,seg,out,rr,tx,fit,kit,shirt,short,WH,PU});
 const lineUp=pitch({c,cl,seg,out,io,rg,tx,fit,soft,kit,shirt,short,TAU,WH,label:lineLabel});
 const ready=(async()=>{[IM.shade,IM.stad,IM.pitch]=await Promise.all(['shade','stadium','pitch'].map(n=>load(`/wrapped/assets/${n}.webp`)));await Promise.all(['italic 800 20px BC','500 16px Ba','700 16px Ba'].map(f=>document.fonts.load(f)));for(let i=0;i<8;i++)balls.push(football(mk(170,170),i*.9+.3,i*1.700));for(let i=0;i<24;i++)roll.push(football(mk(104,104),i/24*TAU,.5,1))})();
 await ready;boot();prev=null;
