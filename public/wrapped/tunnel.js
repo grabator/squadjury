@@ -72,5 +72,5 @@ const scene=D=>{const TE=6.2,L=8.6;
   /* tvoj dres: iste veličine cijelo vrijeme */const wk=1-seg(t,TE-.2,1.4),w=62,y=29-Math.abs(Math.sin(t*3.5))*1.5*wk,rot=Math.sin(t*3.5)*.02*wk+Math.sin(t*.8)*.008,im=kit('ME',1,UP(D.name),'26');soft(50,102,24,3.6,.8);c.save();c.translate(50,y);c.rotate(rot);shirt(im,0,0,w,Math.cos(Math.sin(t*.8)*.12));if(!done){const e=dimmed(im);c.globalAlpha=.16-.13*Math.sin(((d/1.15)%1)*Math.PI)**2;shirt(e,0,0,w)}c.restore();
   const h=t-TE+.25;if(h>0){cannon(h,112,120);cannon(h-1.6,112,70);fallc(h-2,122,26);const f=1-cl(h/.5);if(f>0){c.fillStyle=`rgba(255,250,255,${.55*f})`;c.fillRect(-80,-200,260,460)}}
   botdark(98,122)}};
-return { prepare, scene };
+return { prepare, scene, stand };
 }

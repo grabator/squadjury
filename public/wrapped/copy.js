@@ -64,6 +64,43 @@ export const LINES = {
     ['jednako', (D, f) => f.n > 1, (D, f) => `Dead level after ${f.n} gameweeks. The average has asked for a replay.`],
     ['jednako', () => true, () => `A draw with eleven million people at once.`]
   ],
+  // naslov u novinama: dva reda, razdvojena sa |
+  paperUp: [
+    ['iznad prosjeka', () => true, () => 'AVERAGE|STUNNED'],
+    ['iznad prosjeka', () => true, () => 'MATHS|DEFEATED'],
+    ['iznad prosjeka', () => true, () => 'AVERAGE|IN TEARS'],
+    ['iznad prosjeka', () => true, () => 'NUMBER|HUMBLED']
+  ],
+  paperDown: [
+    ['ispod prosjeka', () => true, () => 'BEATEN BY|NOBODY'],
+    ['ispod prosjeka', () => true, () => 'LOST TO|A NUMBER'],
+    ['ispod prosjeka', () => true, () => 'MATHS|WINS AGAIN'],
+    ['ispod prosjeka', () => true, () => 'AVERAGE|TOO STRONG']
+  ],
+  paperSame: [
+    ['jednako', () => true, () => 'ONE POINT|EACH'],
+    ['jednako', () => true, () => 'PERFECTLY|AVERAGE'],
+    ['jednako', () => true, () => 'NOBODY|WINS'],
+    ['jednako', () => true, () => 'HONOURS|EVEN']
+  ],
+  subUp: [
+    ['iznad prosjeka', () => true, (D) => `${D.name} does it by ${D.diff}, neighbours informed`],
+    ['iznad prosjeka', () => true, (D) => `${D.name} ${D.diff} clear, asks for a statue`],
+    ['iznad prosjeka', () => true, (D) => `${D.name} wins by ${D.diff}, tells everyone twice`],
+    ['iznad prosjeka', () => true, (D) => `${D.name} up by ${D.diff}, open to interviews`]
+  ],
+  subDown: [
+    ['ispod prosjeka', () => true, (D) => `A number with no squad wins by ${-D.diff}`],
+    ['ispod prosjeka', () => true, (D) => `${D.name} ${-D.diff} short, blames the grass`],
+    ['ispod prosjeka', () => true, (D) => `${D.name} down by ${-D.diff}, declines to comment`],
+    ['ispod prosjeka', () => true, (D) => `${-D.diff} points in it, inquiry begins Monday`]
+  ],
+  subSame: [
+    ['jednako', () => true, () => 'Eleven million people share the points'],
+    ['jednako', () => true, (D) => `${D.name} and everybody finish level`],
+    ['jednako', () => true, () => 'Witnesses describe scenes of mild interest'],
+    ['jednako', () => true, () => 'Both sides claim it, neither side cares']
+  ],
   rank: [
     ['više zelenih, a rang gori nego na početku', (D, f) => D.green > D.red && D.red > 0 && D.rank > D.ranks[0].rank, (D, f) => `${cap1(manyW(D.green, 'green'))}, ${manyW(D.red, 'red')}. The ${D.red === 1 ? 'red' : 'reds'} just took their job more seriously.${f.wild ? ` You even played your ${bold('wildcard')} mid-crash.` : ''}`],
     ['najbolji rang davno prošao', (D, f) => D.rank > f.bestR.rank * 3, (D, f) => `You were ${ord(f.bestR.rank)} after gameweek ${f.bestR.gw}. We hope you took a screenshot.`],
@@ -323,7 +360,7 @@ export function write(D) {
   const single = !(D.moves.best && D.moves.worst) && D.moves.paid < D.moves.all;
   return {
     intro: { h: ['Out you go,', D.name], p: p('intro') },
-    avg: D.diff > 0 ? { h: ['You beat', 'the average'], p: p('avgUp') } : D.diff < 0 ? { h: ['The average', 'beat you'], p: p('avgDown') } : { h: ['You are', 'the average'], p: p('avgSame') },
+    avg: (() => { const k = D.diff > 0 ? 'Up' : D.diff < 0 ? 'Down' : 'Same'; return { h: ['It made the', 'back page'], p: p('avg' + k), paper: p('paper' + k).split('|'), sub: p('sub' + k) }; })(),
     rank: D.ranks.length > 1 ? { h: rankTitle(D, f), p: p('rank') } : null,
     best: { h: ['Best week:', pts(D.best.points)], p: p('best'), sm: D.best.chip === 'bboost' ? 'Bench Boost points are in the total, the bench is not in the picture.' : D.best.hit ? `After a ${D.best.hit}-point hit.` : '' },
     worst: { h: ['Worst week:', pts(D.worst.points)], p: p('worst') },
