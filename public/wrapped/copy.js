@@ -367,7 +367,7 @@ export function write(D) {
     caps: { h: [many(f.caps, 'captain'), `in ${many(f.n, 'week')}`], p: p('caps') },
     perfect: { h: f.hit ? [`${f.hit} perfect`, `${f.hit === 1 ? 'captain' : 'captains'} from ${f.n}`] : ['No perfect', `captains from ${f.n}`], p: p('perfect'), sm: 'Perfect = the top scorer in your starting XI. Numbers are gameweeks, further out means more points behind.' },
     bench: { h: D.bench > 0 ? [pts(D.bench), 'on the bench'] : ['Nothing left', 'on the bench'], p: p('bench') },
-    moves: D.moves.best || D.moves.worst ? { h: ['The transfer', 'window'], p: p('moves'), sm: 'Points over the next three gameweeks.' + (single ? ' Wildcard and Free Hit moves are not counted.' : '') } : null,
+    moves: D.moves.best || D.moves.worst ? { h: ['The transfer', 'window'], p: p('moves'), sm: ([D.moves.best, D.moves.worst].some((m) => m && m.weeks < 3) ? 'Points over the next three gameweeks, or as many as have been played.' : 'Points over the next three gameweeks.') + (single ? ' Wildcard and Free Hit moves are not counted.' : '') } : null,
     var: { h: ['VAR check:', none ? 'your decisions' : 'your transfers'], p: p('varAsk'), p2: p(none ? 'varNone' : D.gain === 0 ? 'varSame' : D.gain > 0 ? 'varUp' : 'varDown'), sm: `Same squad and captain since gameweek ${D.first}, with auto subs and no chips.` },
     star: { h: ['Your player', 'of the season'], p: p('starAsk'), h2: starName(D.star), p2: p('star') },
     chips: { h: chipTitle(D, f), p: p('chips'), left: f.left },

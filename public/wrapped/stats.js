@@ -108,7 +108,7 @@ export function compute(season, { entry, history, transfers = [], picks }) {
 
   // 7. transferi: kolo transfera i naredna dva
   const moves = transfers.filter((t) => gws.includes(t.event)).map((t) => {
-    const w = [t.event, t.event + 1, t.event + 2].filter((g) => g in at), side = (id) => ({ id, n: pl(id).n, l: pl(id).l, w: pl(id).w, pts: sum(w.map((g) => P(id, g))) });
+    const w = [t.event, t.event + 1, t.event + 2].filter((g) => g in at), side = (id) => ({ id, t: pl(id).t, s: w.map((g) => P(id, g)), n: pl(id).n, l: pl(id).l, w: pl(id).w, pts: sum(w.map((g) => P(id, g))) });
     const o = side(t.element_out), i = side(t.element_in);
     return { gw: t.event, out: o, in: i, diff: i.pts - o.pts, weeks: w.length, free: ['wildcard', 'freehit'].includes(chipAt[t.event]) };
   }).sort((a, b) => a.gw - b.gw);
