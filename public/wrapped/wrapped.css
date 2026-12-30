@@ -31,14 +31,24 @@ button:active{transform:scale(.97)}
 #pv{flex:1;background:none;color:inherit;border:2px solid currentColor}#nx{flex:2;background:var(--nb);color:var(--nf)}#pv[hidden]{display:none}
 button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .pw{flex:none;margin:auto 0;display:flex;justify-content:center;animation:card .9s .2s cubic-bezier(.16,1,.3,1) both}
-.poster{position:relative;border-radius:3cqw;overflow:hidden;box-shadow:0 18px 44px #00000090,0 0 0 1px #ffd98a40;animation:tilt 7s 1s ease-in-out infinite}.poster canvas{display:block;width:min(100cqw - 12cqw,(100cqh - 250px)*.8)}
+.poster{position:relative;border-radius:3cqw;overflow:hidden;box-shadow:0 18px 44px #00000090,0 0 0 1px #ffd98a40;animation:tilt 7s 1s ease-in-out infinite}.poster canvas{display:block;width:min(100cqw - 12cqw,(100cqh - 312px)*.8)}
 .poster:after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:32%;background:linear-gradient(90deg,#fff0,#ffffff42,#fff0);animation:sheen 5s 1s ease-in-out infinite both}
 .acts{display:flex;gap:3cqw}.cp{flex:1;background:var(--nb);color:var(--nf);padding:0 .6em;white-space:nowrap}.cp.ol{background:none;color:inherit;border:2px solid currentColor}.sm a{color:inherit;font-weight:700}
-@container (max-height:700px){.acts~p{display:none}.poster canvas{width:min(100cqw - 12cqw,(100cqh - 190px)*.8)}}
+@container (max-height:700px){.acts~p{display:none}.poster canvas{width:min(100cqw - 12cqw,(100cqh - 252px)*.8)}}
 @media(prefers-reduced-motion:reduce){*,*:after{animation:none!important}}
 /* dopune: predugi redovi, početni ekran, učitavanje */
 h2 i{white-space:nowrap}[hidden]{display:none!important}
-#top a{color:inherit;text-decoration:none}
+/* autor: zelena, a na svijetlim i zelenim ekranima u tamnoj pločici da se vidi; površina za klik je 44 px */
+#top{white-space:nowrap}#by{font-weight:500}#by a{position:relative;display:inline-block;color:var(--green);font-weight:700;text-decoration:none}
+.lt #by a{background:var(--purple);border-radius:99px;padding:0 .55em}
+#by a:after{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:44px;transform:translateY(-50%)}
+#by a:focus-visible,.fo:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:12px}.lt #by a:focus-visible{outline-color:var(--c)}
+/* dugme za praćenje: jednom zasja kad se zadnji ekran otvori */
+.fo{position:relative;flex:1;display:grid;place-items:center;height:max(48px,12.500cqw);border:2px solid var(--green);border-radius:12px;color:var(--green);font:700 17px/1 Ba,sans-serif;text-decoration:none;white-space:nowrap;animation:glow 1.800s 1.300s ease-in-out 1 both}
+.fo:active{transform:scale(.97)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 #00e68a00}45%{box-shadow:0 0 26px #00e68a99,inset 0 0 18px #00e68a40}}
+/* dok je otvoren link, priča stoji */
+.hold *,.hold *:after{animation-play-state:paused!important}
 .st0{padding-bottom:5cqw}
 .st0 form{display:flex;gap:2.400cqw}
 .st0 input{flex:1.25;height:max(48px,12.500cqw);border:2px solid #ffffff59;border-radius:12px;background:#12021ab3;color:#fff;font:700 max(17px,4.700cqw)/1 Ba,sans-serif;padding:0 .9em;outline:0;user-select:text;-webkit-user-select:text}

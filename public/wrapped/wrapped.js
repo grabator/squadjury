@@ -97,7 +97,7 @@ bowl(D,T.type),
 {b:'#1b0326',f:WH,h:[],p:T.card.p,n:'Play again',H:100,l:cardLabel(D),d(t){const h=R.h/R.w*100;c.translate(0,(100-h)/2*1);fallc(t-.5,h+20,40)},card:1}].filter(Boolean);
 
 /* ---------- pozadina, mjerenje, crtanje ---------- */
-let S=[],D=null,T=null,mode='start',sw=0,blob=null;
+let S=[],D=null,T=null,mode='start',sw=0,hold=0,blob=null;
 const bg=s=>{const q=s.b+cv.width+'x'+cv.height;if(bgc[q])return bgc[q];const e=mk(cv.width,cv.height),g=e.getContext('2d'),dk=s.f==WH;g.fillStyle=s.b;g.fillRect(0,0,e.width,e.height);g.globalCompositeOperation=dk?'overlay':'soft-light';g.globalAlpha=dk?.95:.60;const r=Math.max(e.width/540,e.height/1080);g.drawImage(IM.stad,(e.width-540*r)/2,0,540*r,1080*r);g.globalCompositeOperation='source-over';g.globalAlpha=1;const v=g.createLinearGradient(0,e.height*.55,0,e.height);v.addColorStop(0,s.b+'00');v.addColorStop(1,s.b);g.fillStyle=v;g.fillRect(0,0,e.width,e.height);if(dk){const u=g.createLinearGradient(0,0,0,e.height*.28);u.addColorStop(0,s.b+'e0');u.addColorStop(1,s.b+'00');g.fillStyle=u;g.fillRect(0,0,e.width,e.height)}return bgc[q]=e};
 const measure=()=>{const b=$('st').getBoundingClientRect(),q=Math.min(Q,devicePixelRatio||1);if(cv.width!=Math.round(b.width*q)||cv.height!=Math.round(b.height*q)){cv.width=Math.round(b.width*q);cv.height=Math.round(b.height*q);bgc={};prev=null}VW=q;const a=document.querySelector('.art')||$('st');{const r=a.getBoundingClientRect();R={x:(r.left-b.left)*q,y:(r.top-b.top)*q,w:r.width*q,h:r.height*q}}};
 const draw=t=>{const s=S[k];c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.drawImage(bg(s),0,0);const z=s.card?R.w/100:Math.min(R.w/100,R.h/s.H);c.save();c.translate(R.x+(R.w-100*z)/2,R.y+(R.h-s.H*z)/2);c.scale(z,z);s.d(t);c.restore();
@@ -117,12 +117,12 @@ const cardOf=()=>award(D);
 const poster=()=>{const e=cardOf();e.setAttribute('role','img');e.setAttribute('aria-label',cardLabel(D));return el('div','pw',el('div','poster',e))};
 
 const swap=()=>{const s=S[k];sw=1;if(s.h2)lines($('view').querySelector('h2'),s.h2);const p=$('view').querySelector('p');para(p,s.p2,s.sm);p.classList.remove('u');void p.offsetWidth;p.style.setProperty('--d',.5);p.classList.add('u')};
-const theme=s=>{const st=$('st').style,dk=s.f==WH;cv.setAttribute('aria-label',s.l);st.setProperty('--c',s.f);st.setProperty('--nb',dk?(s.w?'#fff':GR):PU);st.setProperty('--nf',dk?PU:'#fff')};
+const theme=s=>{const st=$('st').style,dk=s.f==WH;$('st').classList.toggle('lt',!dk||!!s.w);cv.setAttribute('aria-label',s.l);st.setProperty('--c',s.f);st.setProperty('--nb',dk?(s.w?'#fff':GR):PU);st.setProperty('--nf',dk?PU:'#fff')};
 const keep=()=>{if(cv.width>1&&IM.stad&&t0){prev??=mk(cv.width,cv.height);prev.getContext('2d').drawImage(cv,0,0)}};
-const go=s=>{theme(s);measure();t0=performance.now();if(still){if(s.p2)swap();draw(99)}};
+const go=s=>{theme(s);hold=0;$('st').classList.remove('hold');measure();t0=performance.now();if(still){if(s.p2)swap();draw(99)}};
 const show=i=>{keep();k=(i+S.length)%S.length;const s=S[k];sw=0;const p=el('p','u'),sec=el('section','s');
  if(s.h.length)sec.append(el('h2'));
- if(s.card){const a=el('a','',`Try another team`);a.href='/wrapped/';const cp=el('button','cp','Post on X'),sh=el('button','cp ol','Share card');sh.id='sh';cp.id='cp';sec.append(poster(),el('div','acts',cp,sh),p);p.append(el('span','sm',s.p+' ',a))}
+ if(s.card){const a=el('a','',`Try another team`);a.href='/wrapped/';const cp=el('button','cp','Post on X'),sh=el('button','cp ol','Share card');sh.id='sh';cp.id='cp';const fo=el('a','fo','Follow @fpl_graba');Object.assign(fo,{href:'https://x.com/intent/follow?screen_name=fpl_graba',target:'_blank',rel:'noopener'});sec.append(poster(),el('div','acts',cp,sh),el('div','acts',fo),p);p.append(el('span','sm',s.p+' ',a))}
  else{sec.append(el('div','art'),p);para(p,s.p,s.p2?'':s.sm)}
  $('view').replaceChildren(sec);if(s.h.length)lines(sec.querySelector('h2'),s.h);if(s.p2)p.style.minHeight=s.ml||'4.02em';
  if(s.card)makeCard()
@@ -132,8 +132,11 @@ const show=i=>{keep();k=(i+S.length)%S.length;const s=S[k];sw=0;const p=el('p','
 let fr=0,f0=0,lv=0;
 /* dok se slike pripremaju ne mjeri se, da se kvalitet ne smanji bez razloga */
 const pace=n=>{if(!f0||n-f0>4000||bowl.busy()||award.busy()){f0=n;fr=0;return}fr++;if(n-f0<1500)return;const fps=fr*1000/(n-f0);f0=n;fr=0;if(fps<45&&lv<3){lv++;[FX,Q]=[[1,2],[.6,1.5],[.4,1.2],[.25,1]][lv];measure()}};
-const loop=n=>{const t=(n-t0)/1000;pace(n);draw(Math.max(0,t));if(S[k].p2&&!sw&&t>S[k].at)swap();requestAnimationFrame(loop)};
-addEventListener('visibilitychange',()=>{f0=0});
+const loop=n=>{if(hold){requestAnimationFrame(loop);return}const t=(n-t0)/1000;pace(n);draw(Math.max(0,t));if(S[k].p2&&!sw&&t>S[k].at)swap();requestAnimationFrame(loop)};
+addEventListener('visibilitychange',()=>{f0=0;if(!document.hidden)resume()});addEventListener('focus',()=>resume());
+/* klik na X profil: vrijeme stane i nastavi se odatle kad se korisnik vrati (ili odmah, ako novi tab nije preuzeo ekran) */
+const pause=()=>{if(hold||still)return;hold=performance.now();$('st').classList.add('hold');setTimeout(()=>{if(!document.hidden&&document.hasFocus())resume()},1200)};
+const resume=()=>{if(!hold)return;t0+=performance.now()-hold;hold=0;f0=0;$('st').classList.remove('hold')};
 const next=()=>show(k+1),back1=()=>{if(k)show(k-1)};
 
 /* ---------- početni ekran i učitavanje ---------- */
@@ -193,7 +196,7 @@ $('view').addEventListener('click',e=>{if(e.target.id=='sh')shareCard(e.target);
 /* ---------- pokretanje ---------- */
 $('nx').onclick=next;$('pv').onclick=back1;addEventListener('resize',()=>{measure();if(mode=='story')shrink($('view').querySelectorAll('h2 i,.tn span,.stt b'));if(still)draw(99)});
 addEventListener('keydown',e=>{if(mode!='story'||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key=='ArrowRight'&&k<S.length-1)next();if(e.key=='ArrowLeft')back1()});
-let x0=null;$('st').addEventListener('pointerdown',e=>x0=e.clientX);addEventListener('pointercancel',()=>x0=null);addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(mode!='story')return;if(d<-50&&k<S.length-1)next();if(d>50)back1()});
+let x0=null;$('st').addEventListener('pointerdown',e=>x0=e.target.closest('a[target]')?null:e.clientX);$('st').addEventListener('click',e=>{if(e.target.closest('a[target]'))pause()});addEventListener('pointercancel',()=>x0=null);addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(mode!='story')return;if(d<-50&&k<S.length-1)next();if(d>50)back1()});
 const boot=()=>{const q=new URLSearchParams(location.search).get('id');run++;clearInterval(tick);if(q===null)return start();const id=parseId(q);typeof id=='string'?start(id=='empty'?null:id):open(id)};
 addEventListener('popstate',boot);
 /* tunel dobija iste pomoćnike za crtanje */
